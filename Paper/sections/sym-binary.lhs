@@ -20,7 +20,7 @@ toN B0             = 0
 toN B1             = 1
 toN (df ⟨ n ⟩ dr)  = ⟦ df ⟧ + 2 * toN n + ⟦ dr ⟧ {-"~~,"-}
 \end{spec}
-where |⟦_⟧| converts a |Digit| to a |ℕ|, e.g. |⟦ D2 ⟧ = 2|.
+where, as before, |⟦_⟧| converts a |Digit| to a |ℕ|, e.g. |⟦ D2 ⟧ = 2|.
 We will refer to positions of digits in an |SBinary| as their \emph{depths}, starting from $0$.
 In |D3 ⟨ D2 ⟨ B1 ⟩ D2 ⟩ D1|, for example, the outer |D3| and |D1| have depth $0$,
 while the inner |D2|'s have depth $1$. Digits at depth |i| have weight $2^i$,
@@ -70,13 +70,13 @@ decR (d ⟨ b ⟩ D3)            = d ⟨ b ⟩ D2 {-"~~."-}
 Borrowing happens when the rightmost digit is |D1|.
 Again, |decR| and |incR| recurse on different cases, thereby achieving amortised $O(1)$ complexity when they are mixed.
 For example, |decR (D2 ⟨ D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1 ⟩ D1) =|
-|D2 ⟨ D2 ⟨ B1 ⟩ D2 ⟩ D2| --- we initiate borrowing from the right, and stops when |D1 ⟨ B0 ⟩ D1| in the middle reduces to |B1|.
+|D2 ⟨ D2 ⟨ B1 ⟩ D2 ⟩ D2| --- we initiate borrowing from the right, and stop when |D1 ⟨ B0 ⟩ D1| in the middle reduces to |B1|.
 Applying |incR| to the result yields |D2 ⟨ D2 ⟨ B1 ⟩ D2 ⟩ D3|.
 
 With these operations on numbers defined, one can imagine how we may support |head| in $O(1)$ time, and |cons|, |tail|, |snoc|, |init| in worst-case $O(\log n)$ and amortised $O(1)$ time.
 
 What about |add| and |append|?
-Let |m =| |D2 ⟨ D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1 ⟩ D1| (decimal $17$) and |n =| |D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1| (decimal $7$), consider computing |add m n|.
+Let |m =| |D2 ⟨ D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1 ⟩ D1| (decimal $17$) and |n =| |D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1| (decimal $7$), and consider computing |add m n|.
 We may use increment and decrement to add the smaller number |n| to the bigger one |m|.
 But that would be a \emph{one-by-one} algorithm with amortised-linear running time at best.
 An ideal \emph{digit-by-digit} algorithm might extract the two outermost digits and recurse, such as:
@@ -86,6 +86,6 @@ An ideal \emph{digit-by-digit} algorithm might extract the two outermost digits 
 where the leading |D2| in the result is the leftmost digit of $17$, the rear |D1| is the rightmost digit of $7$, and $15$ and $6$ are respectively $17$ and $7$ with their leftmost/rightmost digits removed.
 But $15 + 6$ is an odd number, and in our representation there is no way we can store an odd number in the middle part of an |SBinary|.
 One might try borrowing a |1| from |m| or |n|, which will result in mass re-structuring of the number and would not be efficient.
-And this problem cannot be solved by adding more digits --- the middle of |SBinary|, beyond depth $1$, still has to be an even number.
+And this problem cannot be solved by adding more digits --- whatever the digits are, the middle of an |SBinary|, which starts at depth $1$, always contributes an even number.
 
-Which brings us to how Finger Tree deals with the problem.
+Which brings us to how Finger Trees deal with the problem.

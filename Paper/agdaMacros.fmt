@@ -159,6 +159,7 @@
 %format D1 = "\mathbf{1}"
 %format D2 = "\mathbf{2}"
 %format D3 = "\mathbf{3}"
+%format D4 = "\mathbf{4}"
 %format N0 = "\lbrack\rbrack"
 %format B0 = "\lbrack\rbrack"
 %format B1 = "\lbrack 1\rbrack"
@@ -166,6 +167,7 @@
 %format one = "\mathbb{1}"
 %format two = "\mathbb{2}"
 %format three = "\mathbb{3}"
+%format four = "\mathbb{4}"
 
 %format nil = "\lbrack\rbrack"
 
