@@ -65,15 +65,20 @@ More generally, let the function |sizeS| count the number of |one|'s in a tree:
   sizeS [ f + g + h ]/2  = sizeS f + sizeS g + sizeS h {-"~~."-}
 \end{code}
 A tree |f| having type |Sesq n| denotes the dyadic rational |sizeS f / {-"2^n"-}|.
+Since such a tree has between $2^n$ and $3^n$ leaves, this value lies between $1$ and $(3/2)^n$.
+At depth $1$ it is either $1$ or $1\frac{1}{2}$, but deeper down it may exceed $2$:
+with |t = [ one + one + one ]/2|, the tree |[ t + t + t ]/2 : Sesq 2| has $9$ leaves and denotes $\frac{9}{4} = 2\frac{1}{4}$.
 
 \subsection{The symmetric fractional binary}
 
-Each of the digits |D1|, |D2|, and |D3| is indexed by the depth where it may appear, and contains the corresponding number of |Sesq|s:
+Compared with Section~\ref{sec:sym-binary}, we allow one more digit, |D4|, for a reason that will become clear when we define decrement.
+Each of the digits |D1| to |D4| is indexed by the depth where it may appear, and contains the corresponding number of |Sesq|s:
 \begin{code}
   data Digit : ℕ → Set where
-    D1 : ∀ {n} → Sesq n                    → Digit n
-    D2 : ∀ {n} → Sesq n → Sesq n           → Digit n
-    D3 : ∀ {n} → Sesq n → Sesq n → Sesq n  → Digit n {-"~~,"-}
+    D1 : ∀ {n} → Sesq n                             → Digit n
+    D2 : ∀ {n} → Sesq n → Sesq n                    → Digit n
+    D3 : ∀ {n} → Sesq n → Sesq n → Sesq n           → Digit n
+    D4 : ∀ {n} → Sesq n → Sesq n → Sesq n → Sesq n  → Digit n {-"~~,"-}
   data Binary : ℕ → Set where
     B0     : ∀ {n} → Binary n
     B1     : ∀ {n} → Sesq n → Binary n
@@ -100,31 +105,36 @@ is now a special case of |incL'|, which adds a |Sesq| to a number at the left en
   incL b = incL' one b {-"~~,"-}
 
   incL' : ∀ {n} → Sesq n → Binary n → Binary n
-  incL' f B0                   = B1 f
-  incL' f (B1 g)               = D1 f ⟨ B0 ⟩ D1 g
-  incL' f (D1 g ⟨ b ⟩ dr)      = D2 f g ⟨ b ⟩ dr
-  incL' f (D2 g h ⟨ b ⟩ dr)    = D3 f g h ⟨ b ⟩ dr
-  incL' f (D3 g h i ⟨ b ⟩ dr)  = D2 f g ⟨ incL' [ h + i ]/2 b ⟩ dr {-"~~."-}
+  incL' f B0                     = B1 f
+  incL' f (B1 g)                 = D1 f ⟨ B0 ⟩ D1 g
+  incL' f (D1 g ⟨ b ⟩ dr)        = D2 f g ⟨ b ⟩ dr
+  incL' f (D2 g h ⟨ b ⟩ dr)      = D3 f g h ⟨ b ⟩ dr
+  incL' f (D3 g h i ⟨ b ⟩ dr)    = D4 f g h i ⟨ b ⟩ dr
+  incL' f (D4 g h i j ⟨ b ⟩ dr)  = D3 f g h ⟨ incL' [ i + j ]/2 b ⟩ dr {-"~~."-}
 \end{code}
 The last case of |incL'| is the crucial one.
-When the leftmost digit is saturated (|D3 g h i|), we keep |D2 f g|, pair up the overflowing |h| and |i| into a single next-depth fraction |[ h + i ]/2|, and carry \emph{that} inward with a recursive |incL'|.
+When the leftmost digit is saturated (|D4 g h i j|), we keep |D3 f g h|, pair up the overflowing |i| and |j| into a single next-depth fraction |[ i + j ]/2|, and carry \emph{that} inward with a recursive |incL'|.
 The function |incR'|, which adds a |Sesq| at the right end, is defined symmetrically.
 
 While |incL' f| adds a |Sesq| to a number, |decL| removes the leftmost |Sesq| from a number:
-\todo{We actually needs D4 for the amortization cost}
 \begin{code}
   decL : ∀ {n} → Binary n → Binary n
   decL B0                            = B0
   decL (B1 f)                        = B0
   decL (D2 f g ⟨ b ⟩ dr)             = D1 g ⟨ b ⟩ dr
   decL (D3 f g h ⟨ b ⟩ dr)           = D2 g h ⟨ b ⟩ dr
+  decL (D4 f g h i ⟨ b ⟩ dr)         = D3 g h i ⟨ b ⟩ dr
   decL (D1 f ⟨ B0 ⟩ D1 g)            = B1 g
   decL (D1 f ⟨ B1 [ g + h ]/2 ⟩ dr)  = D2 g h ⟨ B0 ⟩ dr
   decL (D1 f ⟨ m@(D1 [ g + h ]/2 ⟨ _ ⟩ _) ⟩ dr) = D2 g h ⟨ decL m ⟩ dr
   {-"\mbox{(... other cases omitted.)}"-}
 \end{code}
-The cases for |B0|, |B1|, |D2|, and |D3| are relatively trivial.
-The more interesting cases are those where the leftmost digit is |D1|, where we have to borrow from the inside and, when necessary, split the next digit we encounter.
+The cases for |B0|, |B1|, |D2|, |D3|, and |D4| are relatively trivial.
+The more interesting cases are those where the leftmost digit is |D1|, where we have to borrow: from the opposite digit if the middle is |B0|, and otherwise by splitting the leftmost |Sesq| of the middle.
+This is where |D4| is needed.
+If the borrowed |Sesq| is built with |[ _ + _ + _ ]/2|, borrowing leaves a |D3| behind, which, with digits only up to |D3|, is the digit on which |incL'| carries.
+With |D4| available, a carry leaves a |D3| behind and a borrow leaves a |D2| or a |D3|, from which neither |incL'| nor |decL| propagates,
+and the reasoning of Section~\ref{sec:redundant-binary} for mixing increments and decrements still applies.
 
 It can be proved that |incL' f b| does increase the value of |b| by |sizeS f|,
 and |decL b| decreases |b| by |leadSize b|, size of the leftmost |Sesq| of |b|:
@@ -154,9 +164,10 @@ For the initial value, we extend |Digit| to allow an additional constructor that
 \begin{code}
   data Digit' : ℕ → Set where
     D0 : ∀ {n} → Digit' n
-    D1 : ∀ {n} → Sesq n                    → Digit' n
-    D2 : ∀ {n} → Sesq n → Sesq n           → Digit' n
-    D3 : ∀ {n} → Sesq n → Sesq n → Sesq n  → Digit' n {-"~~."-}
+    D1 : ∀ {n} → Sesq n                             → Digit' n
+    D2 : ∀ {n} → Sesq n → Sesq n                    → Digit' n
+    D3 : ∀ {n} → Sesq n → Sesq n → Sesq n           → Digit' n
+    D4 : ∀ {n} → Sesq n → Sesq n → Sesq n → Sesq n  → Digit' n {-"~~."-}
 \end{code}
 The type of |add3| is then given by:
 \begin{code}
@@ -187,11 +198,15 @@ Certainly! The function |combine| has type:
 \begin{code}
 combine : ∀ {n} → Digit n → Digit' n → Digit n → Digit' (suc n)
 \end{code}
-In |combine a d b|, the values of |a| and |b| are between $\{1..3\}$, and the value of |d| is between $\{0..3\}$. The sum of the three digits ranges between $\{2..9\}$ --- which certainly fits into a |Digit'| one level deeper!
-\todo{Are the ranges still correct if we consider fractions?}
-There is more than one way to do so.
-The result is either a |D1|, a |D2|, or a |D3|, which respectively contains one, two, or three |Sesq|s. Each |Sesq| may contain two fractions (if built using |[ _ + _ ]/2|) or three fractions (using |[ _ + _ + _ ]/2|).
-A reasonable heuristic is to try to evenly partition the values into the |Sesq|s.
+It is easier to count |Sesq|s than values here: once digits may be fractional, the value of a digit no longer tells us how many |Sesq|s it holds.
+In |combine a d b|, each of |a| and |b| holds one to four |Sesq|s of depth |n|, and |d| holds zero to four, so there are between $2$ and $12$ of them in total.
+Any such number of |Sesq|s can be split, from left to right, into one to four groups of two or three
+($2 = 2$, $3 = 3$, $4 = 2+2$, $5 = 3+2$, $6 = 3+3$, $7 = 3+2+2$, $8 = 3+3+2$, $9 = 3+3+3$, $10 = 3+3+2+2$, $11 = 3+3+3+2$, and $12 = 3+3+3+3$).
+Each group becomes a single |Sesq| of depth |suc n|, built with |[ _ + _ ]/2| or |[ _ + _ + _ ]/2|,
+and the groups together form a digit from |D1| to |D4| one level deeper --- which certainly fits into a |Digit'|!
+The result is never |D0|; we nevertheless give |combine| the result type |Digit'| so that it can be passed directly as the middle argument of |add3|.
+We keep the |Sesq|s in their original order, which will matter once they hold elements.
+There is more than one way to do the grouping; the one above uses groups of three wherever it can.
 The following are some example cases:
 \begin{spec}
   combine (D1 f)      D0           (D1 g)        = D1 [ f + g ]/2
@@ -228,9 +243,11 @@ These are precisely the internal $2$-$3$ nodes of a Finger Tree.
 The types |Some| and |FingerTree| are respectively induced by |Digit| and |Binary|:
 \begin{code}
   data Some (A : Set) (n : ℕ) : Digit n → Set where
-   one    : ∀ {f}     → Tree A n f                             → Some A n (D1 f)
-   two    : ∀ {f g}   → Tree A n f → Tree A n g                → Some A n (D2 f g)
-   three  : ∀ {f g h} → Tree A n f → Tree A n g → Tree A n h   → Some A n (D3 f g h) {-"~~,"-}
+   one    : ∀ {f}        → Tree A n f                             → Some A n (D1 f)
+   two    : ∀ {f g}      → Tree A n f → Tree A n g                → Some A n (D2 f g)
+   three  : ∀ {f g h}    → Tree A n f → Tree A n g → Tree A n h   → Some A n (D3 f g h)
+   four   : ∀ {f g h i}  → Tree A n f → Tree A n g → Tree A n h
+                         → Tree A n i                             → Some A n (D4 f g h i) {-"~~,"-}
 
   data FingerTree (A : Set) (n : ℕ) : Binary n → Set where
     nil    : FingerTree A n B0
@@ -242,16 +259,17 @@ The types |Some| and |FingerTree| are respectively induced by |Digit| and |Binar
 Adding an element to the left mirrors |incL'|:
 \begin{code}
   cons' : ∀ {A n b f} → Tree A n f → FingerTree A n b → FingerTree A n (incL' f b)
-  cons' x nil                     = [ x ]
-  cons' x [ y ]                   = one x ⟨ nil ⟩ one y
-  cons' x (one y        ⟨ b ⟩ r)  = two x y ⟨ b ⟩ r
-  cons' x (two y z      ⟨ b ⟩ r)  = three x y z ⟨ b ⟩ r
-  cons' x (three y z w  ⟨ b ⟩ r)  = two x y ⟨ cons' (node2 z w) b ⟩ r {-"~~,"-}
+  cons' x nil                      = [ x ]
+  cons' x [ y ]                    = one x ⟨ nil ⟩ one y
+  cons' x (one y         ⟨ b ⟩ r)  = two x y ⟨ b ⟩ r
+  cons' x (two y z       ⟨ b ⟩ r)  = three x y z ⟨ b ⟩ r
+  cons' x (three y z w   ⟨ b ⟩ r)  = four x y z w ⟨ b ⟩ r
+  cons' x (four y z w v  ⟨ b ⟩ r)  = three x y z ⟨ cons' (node2 w v) b ⟩ r {-"~~,"-}
 
   cons : ∀ {A b} → A → FingerTree A 0 b → FingerTree A 0 (incL b)
   cons x xs = cons' (leaf x) xs {-"~~."-}
 \end{code}
-The carrying case builds a |node2 z w| and conses it into the spine --- it is the ornamented image of |incL'| turning a |D3| into a next-depth |[ h + i ]/2|.
+The carrying case builds a |node2 w v| and conses it into the spine --- it is the ornamented image of |incL'| turning a |D4| into a next-depth |[ i + j ]/2|.
 Because the leftmost element always sits at the front, |head| is $O(1)$:
 \begin{code}
   head : ∀ {A b} → FingerTree A 0 b → (b ≢ B0) → A {-"~~,"-}
@@ -266,7 +284,7 @@ while |snoc| and |tail| mirror |incR| and |decL|:
 
 The function |append| is the container version of |add|.
 Like |add|, it is defined in terms of an auxiliary function |glue|, the container version of |add3|.
-The latter function now joins two |FingerTree|s, with a |Some'| in the middle that contains zero to three |Tree|s.
+The latter function now joins two |FingerTree|s, with a |Some'| in the middle that contains zero to four |Tree|s.
 \begin{code}
   glue : ∀ {A n b₁ d b₂}  → FingerTree A n b₁ → Some' A n d
                           → FingerTree A n b₂ → FingerTree A n (add3 b₁ d b₂)
