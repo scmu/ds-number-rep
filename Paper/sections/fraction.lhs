@@ -5,11 +5,11 @@ What if we allow mixed fractions in digits?
 In decimal representation, the digits are integers in $\{0..9\}$, and $987$, for example, denotes $9 \times 10^2 + 8 \times 10 + 7$.
 In a decimal number $d_2 d_1 d_0$, the value contained in the $d_2 d_1$ part is always a multiple of $10$,
 just like in |d ⟨ b ⟩ c| in Section~\ref{sec:sym-binary} where the value contained in |b| is always a multiple of $2$.
-But if we allow a mixed faction, say $8\frac{3}{10}$, to be a digit, the same number $987$ could be written $9\,8\frac{3}{10}\,4$, denoting $9 \times 10^2 + 8\frac{3}{10} \times 10 + 4$ --- the two most significant digits now represent $983$!
+But if we allow a mixed fraction, say $8\frac{3}{10}$, to be a digit, the same number $987$ could be written $9\,8\frac{3}{10}\,4$, denoting $9 \times 10^2 + 8\frac{3}{10} \times 10 + 4$ --- the two most significant digits now represent $983$!
 Pushing it a bit further, $9\frac{21}{100}\, 6\frac{3}{10}\,3$ is yet another representation of $987$.
 %
 Note that we still want every prefix of a number to represent a whole number.
-Therefore, the most significat digit in $9\frac{21}{100}\, 6\frac{3}{10}\,3$ may have $100$ as its denominator, while the second digit may only use $10$, not $100$.
+Therefore, the most significant digit in $9\frac{21}{100}\, 6\frac{3}{10}\,3$ may have $100$ as its denominator, while the second digit may only use $10$, not $100$.
 
 Our view is that \emph{Finger Trees arise
 from symmetrical, redundant, zeroless binary numbers with mixed fractional digits}.
@@ -26,9 +26,9 @@ Let |n = | $7 =$ |D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1|. The result of |add m n| can b
 \begin{spec}
  D2 ⟨ D2 ⟨ D1 ⟨ B0 ⟩ D2{-"\!\frac{3}{4}"-} ⟩ D1 ⟩ D1 {-"~~,"-}
 \end{spec}
-which reprsents $24$.
+which represents $24$.
 The two |D2|'s on the lefthand side are taken from |m|, while the two |D1|'s from the righthand side are from |n|.
-One can imagine the possibilty of a digit-by-digit implementation of |add| that traverses through the structures of |m| and |n| while constructing the result.
+One can imagine the possibility of a digit-by-digit implementation of |add| that traverses through the structures of |m| and |n| while constructing the result.
 The |D1 ⟨ B0 ⟩ D2{-"\!\frac{3}{4}"-}| in the middle represents $(1 + 2\frac{3}{4})\times 2^2 = 15$.
 
 Likewise, in this representation we still want the partially constructed numbers in every depth to represent a whole number.
@@ -143,13 +143,13 @@ decL-correct  : ∀ (b : Binary 0) → toN (decL b)  ≡ pred (toN b) {-"~~."-}
 \subsection{Addition}
 
 We are now ready to present a digit-by-digit implementation of addition.
-The main idea is that, to add |x| and |y|, we keep the leftmost digit of |x| and the rightmost digit of |y|, while recursively process the middle.
+The main idea is that, to add |x| and |y|, we keep the leftmost digit of |x| and the rightmost digit of |y|, while recursively processing the middle.
 To maintain the middle part, we generalise addition to a function |add3| that takes three arguments:
 \begin{code}
 add : Binary 0 → Binary 0 → Binary 0
 add x y = add3 x D0 y {-"~~."-}
 \end{code}
-It turns out that the middle part needs only be a digit!
+It turns out that the middle part need only be a digit!
 For the initial value, we extend |Digit| to allow an additional constructor that represents $0$:
 \begin{code}
   data Digit' : ℕ → Set where
@@ -167,7 +167,7 @@ add3 : ∀ {n} → Binary n → Digit' n → Binary n → Binary n {-"~~."-}
 %format xr = "{\Var x}_{\mathsf r}"
 %format yf = "{\Var y}_{\mathsf f}"
 %format yr = "{\Var y}_{\mathsf r}"
-Given the flexibility of factional digits, the function |add3| turns out to be surprisingly simple.
+Given the flexibility of fractional digits, the function |add3| turns out to be surprisingly simple.
 Let |addDL : ∀ {n} → Digit' n → Binary n → Binary n| add a digit to a number (by repeatedly calling |incL'|), and let |addDR| be its righthand side counterpart.
 The base cases of |add3|, where at least one of the numbers is |B0| or |B1|, are easy to define:
 \begin{code}
@@ -187,9 +187,9 @@ Certainly! The function |combine| has type:
 \begin{code}
 combine : ∀ {n} → Digit n → Digit' n → Digit n → Digit' (suc n)
 \end{code}
-In |combine a d b|, the values of |a| and |b| are between $\{1..3\}$, and the value of |d| is between $\{0..3\}$. The sum of the three digits ranges between $\{2..9\}$ --- which certainly fits into a |Digit'| {one level deeper}!
+In |combine a d b|, the values of |a| and |b| are between $\{1..3\}$, and the value of |d| is between $\{0..3\}$. The sum of the three digits ranges between $\{2..9\}$ --- which certainly fits into a |Digit'| one level deeper!
 \todo{Are the ranges still correct if we consider fractions?}
-There are more than one way to do so.
+There is more than one way to do so.
 The result is either a |D1|, a |D2|, or a |D3|, which respectively contains one, two, or three |Sesq|s. Each |Sesq| may contain two fractions (if built using |[ _ + _ ]/2|) or three fractions (using |[ _ + _ + _ ]/2|).
 A reasonable heuristic is to try to evenly partition the values into the |Sesq|s.
 The following are some example cases:
@@ -202,9 +202,9 @@ The following are some example cases:
 While there are more clever ways to implement |combine|,
 it can essentially be defined non-recursively by exhaustively matching all the cases.
 How |combine| actually builds the digit does not matter to the asymptotic complexity of |add|.
-What matter is that |combine| is a constant time operation.
+What matters is that |combine| is a constant-time operation.
 
-The function |add3| is defined inductively on the structure of the given numbers and calls, |combine|, a constant time operation before each recursion.
+The function |add3| is defined inductively on the structure of the given numbers and calls |combine|, a constant-time operation, before each recursion.
 It calls |incL'| and |incR'|, etc., only at the base cases.
 Therefore |add| has a logarithmic worst-case time-complexity.
 By a lengthy but routine proof one may show that |add| is correct:
@@ -286,4 +286,4 @@ combineSome  : ∀ {A n d₁ d₂ d₃} → Some A n d₁ → Some' A n d₂
              → Some A n d₃ → Some' A (suc n) (combine d₁ d₂ d₃) {-"~~,"-}
 \end{code}
 that joins two |Some|s and a |Some'| into a |Some'| of the next level.
-All these functions inherit the same time complexities of their numerical counterparts.
+All these functions inherit the time complexities of their numerical counterparts.
