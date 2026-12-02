@@ -1,15 +1,16 @@
 \section{Binary numbers}
+\label{sec:binary}
 
 As mentioned in Section~\ref{sec:intro}, cons-lists can be seen as derived from the unary representation of natural numbers.
 The |cons| operator corresponds to successor, and |append| addition.
-In this representation we get $O(1)$ |cons|, |head|, and |tail|, linear-time append, and linear-time indexing.%
+In this representation we get $O(1)$ |cons|, |head|, and |tail|, linear-time |append|, and linear-time indexing.%
 \footnote{The term ``indexing'' has two meanings in this pearl:
 finding a certain element in a list given its index,
 or indexing an inductive family of types.
 We believe that they can be distinguished by the context.
 }
 
-Can we achieve $O(\log n)$ indexing if we switch to a binary representation?
+Can we achieve $O(\log n)$ indexing and concatenation if we switch to a binary representation?
 
 \subsection{Naive binary representation}
 
@@ -33,7 +34,8 @@ One may already have noticed a potential problem: a |Binary| may have a long seq
 For example, while |D1 ∷ D1 ∷ B0| denotes $3$, so does |D1 ∷ D1 ∷ D0 ∷ D0 ... B0|, and when we process a number left-to-right we do not know whether we end up with all |D0|'s.
 There are several approaches we can take to avoid the trailing zeros, but we will keep it simple for now, before moving on to another representation.
 
-The definitions above induce two datatypes, respectively indexed by |Digit| and |Binary|:
+The definitions above induce two datatypes, respectively indexed by |Digit| and |Binary|:%
+\footnote{We use roman font ($1$) for abstract notion of numbers, boldface font (|D1|) for representation of numbers, and blackboard bold (|one|) for induced container datatypes.}
 \begin{code}
   data Some (A : Set) : Digit → Set where
     zero  :          Some A D0
@@ -63,8 +65,8 @@ cons x (one y ∷ xs)  = zero   ∷ cons (x{-"\!"-}, y) xs {-"~~."-}
 \end{code}
 \end{minipage}\\
 The definition of |cons| mirrors that of |inc|.
-Notice how the carrying in |inc| corresponds to consing |( x{-"\!"-}, y )| to the tail of the list.
-In fact, when coding up |cons| in Agda, the programmer, guided by |inc| in its type, is often left with only one reasonable way to fill in the right hand sides.
+When coding up |cons| in Agda, the programmer, guided by |inc| in its type, is often left with only one reasonable way to fill in the right hand sides.
+Notice how the carrying in |inc| corresponds to consing |( x{-"\!"-}, y )| to the tail, whose element type is |(A × A)|.
 
 One problem with |BList| is that |head| is no longer $O(1)$.
 The easy case |head (one x ∷ xs)| yields |x| immediately,
@@ -151,7 +153,7 @@ Surprisingly, amortised $O(1)$ performance of mixed |inc| and |dec| can be achie
 data Digit = D1 | D2 | D3 {-"~~."-}
 \end{spec}
 A consequence is that the representation of a number is no longer unique.
-For example, both |D3 ∷ D1 ∷ []| and |D1 ∷ D2 ∷ []| denote |5|.
+For example, both |D3 ∷ D1 ∷ []| and |D1 ∷ D2 ∷ []| denote $5$.
 We will soon see that such redundancy turns out to be beneficial efficiency-wise.
 
 In |inc|, a carry propagates to the tail in the case for |D3 ∷ n|, in which the least-significant digit |D3| recedes to |D2|.

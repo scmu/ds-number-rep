@@ -1,4 +1,5 @@
 \section{Fractional digits}
+\label{sec:fractional}
 
 What if we allow mixed fractions in digits?
 

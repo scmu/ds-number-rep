@@ -162,7 +162,7 @@
 %format D4 = "\mathbf{4}"
 %format N0 = "\lbrack\rbrack"
 %format B0 = "\lbrack\rbrack"
-%format B1 = "\lbrack 1\rbrack"
+%format B1 = "\lbrack \mathbf{1}\rbrack"
 %format zero = "\mathbb{0}"
 %format one = "\mathbb{1}"
 %format two = "\mathbb{2}"
