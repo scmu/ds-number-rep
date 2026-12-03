@@ -32,10 +32,9 @@
 
 \begin{abstract}
 Many container data structures bear close resemblance to some numerical representation of their size. Operations on these data structures can often be derived from corresponding operations on the numbers, and properties of the former can be established by reasoning about the latter.
-We present some recipes for designing numerical representations and deriving corresponding sequence-like data structures that efficiently support operations including adding and removing elements from both ends, indexing, and sequence concatenation.
-It turns out that finger trees, a versatile data structure for sequences, can be understood as a representation of binary numbers whose digits are allowed to be fractional.
+% We present some recipes for designing numerical representations and deriving corresponding sequence-like data structures that efficiently support operations including adding and removing elements from both ends, indexing, and sequence concatenation.
+In this pearl we claim that finger trees, a versatile data structure for sequences, can be understood as a datatype induced from a representation of binary number that is symmetric, redundant, zeroless, with mixed fractional numbers as digits.
 \end{abstract}
-
 \maketitle
 
 %include sections/intro.lhs

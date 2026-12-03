@@ -47,7 +47,7 @@ A spoiler: our punchline is that \emph{finger trees arise from a symmetrical, re
 The ideas of symmetrical, redundant, and zeroless binary representations have been presented before,
 while numbers with mixed fractional digits is a novel idea that we propose.
 To make sense of these, however, we will have to give the reader a tour of these concepts in turns.
-A zeroless and redundant representation of binary numbers, and sequence data structure it induces, will be reviewed in Section~\ref{sec:binary}.
-A symmetric representation will be discussed in Section~\ref{sec:sym-binary},
+A zeroless and redundant representation of binary numbers, and the sequence data structure it induces, will be reviewed in Section~\ref{sec:binary}.
+A symmetric representation that induces a deque will be discussed in Section~\ref{sec:sym-binary},
 before we introduce mixed fractional digits and explain how that relates to finger trees in Section~\ref{sec:fractional}.
 For completeness, we will discuss indexing in Section~\ref{sec:indexing}, before we conclude.
