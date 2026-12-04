@@ -168,6 +168,7 @@
 %format two = "\mathbb{2}"
 %format three = "\mathbb{3}"
 %format four = "\mathbb{4}"
+%format sone = "\Conid{1}"
 
 %format nil = "\lbrack\rbrack"
 

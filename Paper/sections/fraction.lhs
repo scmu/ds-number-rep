@@ -44,31 +44,32 @@ These ideas will be made precise in the next few sections.
 
 How shall we represent a fractional digit?
 The following datatype |Sesq| represents a ``one'' possibly trailed by a fraction number (we loosely adopt the Latin prefix \emph{sesqui} that means ``one and a half'').
-The type |Sesq n| is a non-empty tree whose internal nodes may have two or three children, and every leaf, |one|, sits at the same depth |n|.
+The type |Sesq n| is a non-empty tree whose internal nodes may have two or three children, and every leaf, |sone|, sits at the same depth |n|.%
+\footnote{The constructor |sone| is written in serif font, to be distinguished from an abstrat number $1$, a constructor in a number representation ($\mathbf{1}$) and in a container type ($\mathbb{1}$).}
 \begin{code}
   data Sesq : ℕ → Set where
-    one        : Sesq 0
+    sone       : Sesq 0
     [_+_]/2    : ∀ {n} → Sesq n → Sesq n → Sesq (suc n)
     [_+_+_]/2  : ∀ {n} → Sesq n → Sesq n → Sesq n → Sesq (suc n) {-"~~."-}
 \end{code}
 The intention is that |Sesq n| is a mixed fraction that may appear at depth |n| in a symmetric binary number.
-The leaf |one| is the only ``one'' that may appear at depth $0$ --- no fractions allowed.
-At depth |1|, we may have |[ one + one ]/2 : Sesq 1|, which corresponds to a digit $1$ in binary representation.
-It accommodates two |one|'s, since each time we descend a level in binary representation, the value contained is doubled.
+The leaf |sone| is the only ``one'' that may appear at depth $0$ --- no fractions allowed.
+At depth |1|, we may have |[ sone + sone ]/2 : Sesq 1|, which corresponds to a digit $1$ in binary representation.
+It accommodates two |sone|'s, since each time we descend a level in binary representation, the value contained is doubled.
 It is the third constructor that is new:
-we may also have |[ one + one + one ]/2 : Sesq 1| at depth $1$, which represents $\frac{3}{2} = 1\frac{1}{2}$.
+we may also have |[ sone + sone + sone ]/2 : Sesq 1| at depth $1$, which represents $\frac{3}{2} = 1\frac{1}{2}$.
 
-More generally, let the function |sizeS| count the number of |one|'s in a tree:
+More generally, let the function |sizeS| count the number of |sone|'s in a tree:
 \begin{code}
   sizeS : ∀ {n} → Sesq n → ℕ
-  sizeS one              = 1
+  sizeS sone             = 1
   sizeS [ f + g ]/2      = sizeS f + sizeS g
   sizeS [ f + g + h ]/2  = sizeS f + sizeS g + sizeS h {-"~~."-}
 \end{code}
 A tree |f| having type |Sesq n| denotes the dyadic rational |sizeS f / {-"2^n"-}|.
 Since such a tree has between $2^n$ and $3^n$ leaves, this value lies between $1$ and $(3/2)^n$.
 At depth $1$ it is either $1$ or $1\frac{1}{2}$, but deeper down it may exceed $2$:
-with |t = [ one + one + one ]/2|, the tree |[ t + t + t ]/2 : Sesq 2| has $9$ leaves and denotes $\frac{9}{4} = 2\frac{1}{4}$.
+with |t = [ sone + sone + sone ]/2|, the tree |[ t + t + t ]/2 : Sesq 2| has $9$ leaves and denotes $\frac{9}{4} = 2\frac{1}{4}$.
 
 \subsection{The symmetric fractional binary}
 
@@ -103,7 +104,7 @@ The function |incL|, which increments a number by $1$ at the left end,
 is now a special case of |incL'|, which adds a |Sesq| to a number at the left end:
 \begin{code}
   incL : Binary 0 → Binary 0
-  incL b = incL' one b {-"~~,"-}
+  incL b = incL' sone b {-"~~,"-}
 
   incL' : ∀ {n} → Sesq n → Binary n → Binary n
   incL' f B0                     = B1 f
@@ -145,7 +146,7 @@ incL'-correct : ∀ {n} (f : Sesq n) (b : Binary n)
 decL-general : ∀ {n} (b : Binary n)
       → sizeB (decL b) ≡ sizeB b ∸ leadSize b {-"~~,"-}
 \end{code}
-therefore, |incL| does perform increment, while |decL| decrements a number when it is a |Binary 0|, whose leftmost |Sesq| must be a |one|:
+therefore, |incL| does perform increment, while |decL| decrements a number when it is a |Binary 0|, whose leftmost |Sesq| must be a |sone|:
 \begin{code}
 incL-correct  : ∀ (b : Binary 0) → toN (incL b)  ≡ suc (toN b) {-"~~,"-}
 decL-correct  : ∀ (b : Binary 0) → toN (decL b)  ≡ pred (toN b) {-"~~."-}
@@ -234,7 +235,7 @@ The Finger Tree is obtained by ornamenting the symmetrical, redundant binary num
 A fraction |f : Sesq n| induces a tree holding |sizeS f| elements:
 \begin{code}
   data Tree (A : Set) : (n : ℕ) → Sesq n → Set where
-    leaf   : A → Tree A 0 one
+    leaf   : A → Tree A 0 sone
     node2  : ∀ {n f g}    → Tree A n f → Tree A n g
            → Tree A (suc n) [ f + g ]/2
     node3  : ∀ {n f g h}  → Tree A n f → Tree A n g → Tree A n h
