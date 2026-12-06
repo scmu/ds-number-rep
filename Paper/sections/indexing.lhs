@@ -2,101 +2,116 @@
 \label{sec:indexing}
 
 We return to the lookup problem postponed in Section~\ref{sec:redundant-binary}.
-A position |i| counts elements from the front, starting at zero.
-Writing |toN b| for the number denoted by a numeral |b|, lookup in a one-sided binary list has the interface:
+For all the data structures in this pearl, we count elements left-to-right, starting from zero.
+Our |lookup| function has the following interface:
 \begin{spec}
-  lookup : ∀ {A b} → BList A b → Fin (toN b) → A {-"~~."-}
+  lookup : ∀ {A b} → BList A b → Fin (toN b) → A {-"~~,"-}
 \end{spec}
-In the pseudocode below, clauses are tried in order, |div| denotes integer division, and the proofs that positions stay within bounds are left implicit.
-We assume that arithmetic on positions takes constant time.
+where |b| is a numeral indicating the size of the given structure, and the position to be looked up has type |Fin (toN b)|, the type of finite set |{0 ... toN b - 1}|.
+In practice, the type for positions is often implemented by some built-in type that supports constant-time arithmetic operations that include at least addition and subtraction of small numbers, integer division, and parity check, thus we also assume so.
+For clarity, we omit a number of details in the code presented, such as proofs that positions stay within bounds.
+The actual definitions can be found in the supplementary code.
 
 \subsection{Lookup in one-sided binary lists}
 \label{sec:binary-index}
 
-In a zeroless binary list, a |one| digit holds the element at position |0|.
-The pair at position |j| in the tail contributes elements at positions |1 + 2 * j| and |1 + 2 * j + 1| in the whole list.
-To look up a later position |i|, we therefore subtract one, divide by two to locate the pair, and use parity to select its first or second element.
-A |two| digit works the same way, except that its local positions are |0| and |1|, and later positions use the offset |i - 2|:
+In a zeroless binary list |one x ∷ xs|, |x| is the element at position |0|.
+The list |xs| contains pairs, and if a pair |(y{-"\!"-}, z)| is located in position |j| in |xs|, |y| and |z| are respectively considered in positions |1 + 2 * j| and |2 + 2 * j| of |one x ∷ xs|.
+Therefore, to fetch the element at position |i| where |i /= 0|, we first fetch the pair at position |(i - 1) div 2| and then use parity of |i| to select its first or second element.
+The situation with |two x y ∷ xs| is similar, with the offset being |i - 2|:
 \begin{spec}
   lookup (one x ∷ xs) 0 = x
   lookup (one _ ∷ xs) i
-    | even (i - 1) = proj₁ (lookup xs ((i - 1) div 2))
-    | odd  (i - 1) = proj₂ (lookup xs ((i - 1) div 2))
+    | even  (i - 1) = proj₁ (lookup xs ((i - 1) div 2))
+    | odd   (i - 1) = proj₂ (lookup xs ((i - 1) div 2))
   lookup (two x y ∷ xs) 0 = x
   lookup (two x y ∷ xs) 1 = y
   lookup (two _ _ ∷ xs) i
-    | even (i - 2) = proj₁ (lookup xs ((i - 2) div 2))
-    | odd  (i - 2) = proj₂ (lookup xs ((i - 2) div 2)) {-"~~."-}
+    | even  (i - 2) = proj₁ (lookup xs ((i - 2) div 2))
+    | odd   (i - 2) = proj₂ (lookup xs ((i - 2) div 2)) {-"~~."-}
 \end{spec}
-If the digit holds |d| elements and the tail holds |m| pairs, the list has |d + 2 * m| positions, so every remaining offset is below |2 * m| and its quotient by two is below |m|.
+% SCM: Not quite sure about the purpose of this. Commenting it out.
+% If the digit holds |d| elements and the tail holds |m| pairs, the list has |d + 2 * m| positions, so every remaining offset is below |2 * m| and its quotient by two is below |m|.
 
-For example, the list
-\begin{spec}
-  one a ∷ two (b , c) (d , e) ∷ nil
-\end{spec}
-represents the sequence |[ a , b , c , d , e ]|.
-To look up position |4|, subtract one at the front digit, leaving offset |3|.
-The recursive lookup at |3 div 2 = 1| returns the pair |(d , e)| from the tail's |two| digit.
-Since |3| is odd, |proj₂| selects |e|.
+% SCM: either we use a larger example or save some space. Temporarily commenting this out.
+% For example, the list
+% \begin{spec}
+%   one a ∷ two (b , c) (d , e) ∷ nil
+% \end{spec}
+% represents the sequence |[ a , b , c , d , e ]|.
+% To look up position |4|, subtract one at the front digit, leaving offset |3|.
+% The recursive lookup at |3 div 2 = 1| returns the pair |(d , e)| from the tail's |two| digit.
+% Since |3| is odd, |proj₂| selects |e|.
 
-Selecting a local element or projecting a pair takes constant time, and each recursive call visits a tail with at most half as many positions.
-Thus lookup in a list of size |N| takes $O(\log N)$ time in the worst case.
+% Selecting a local element or projecting a pair takes constant time, and each recursive call visits a tail with at most half as many positions.
+% Thus lookup in a list of size |N| takes $O(\log N)$ time in the worst case.
 
-\subsection{Lookup in redundant binary lists}
-\label{sec:redundant-index}
+% \subsection{Lookup in redundant binary lists}
+% \label{sec:redundant-index}
 
-For the redundant lists of Section~\ref{sec:redundant-binary}, only the clauses for |three| need to be added.
-A |three| digit holds the elements at positions |0|, |1|, and |2|, and later positions have offset |i - 3| into the paired tail:
+To adapt to the redundant list of Section~\ref{sec:redundant-binary}, we only need to add the clauses for |three|, which contains the elements at positions |0|, |1|, and |2|, and thus the positions in the tail have offset |i - 3|:
 \begin{spec}
   lookup (three x y z ∷ xs) 0 = x
   lookup (three x y z ∷ xs) 1 = y
   lookup (three x y z ∷ xs) 2 = z
   lookup (three _ _ _ ∷ xs) i
-    | even (i - 3) = proj₁ (lookup xs ((i - 3) div 2))
-    | odd  (i - 3) = proj₂ (lookup xs ((i - 3) div 2)) {-"~~."-}
+    | even  (i - 3) = proj₁ (lookup xs ((i - 3) div 2))
+    | odd   (i - 3) = proj₂ (lookup xs ((i - 3) div 2)) {-"~~."-}
 \end{spec}
-The same bound calculation applies with |d = 3|, and the worst-case cost remains $O(\log N)$.
-Redundancy allows the same sequence to be grouped in different ways; lookup simply follows the grouping of the given list.
+
+In both cases, selecting a local element or projecting a pair takes constant time, and each recursive call visits a tail with at most half as many positions.
+Thus lookup in a list of size |N| takes $O(\log N)$ time in the worst case.
+
+%The same bound calculation applies with |d = 3|, and the worst-case cost remains $O(\log N)$.
+% Redundancy allows the same sequence to be grouped in different ways; lookup simply follows the grouping of the given list.
 
 \subsection{Lookup in double-ended queues}
 \label{sec:symmetric-index}
 
-The container induced by the symmetric representation of Section~\ref{sec:sym-binary} mirrors the three constructors of |SBinary|:
-it is either empty (|nil|), a singleton (|[ x ]|), or |f ⟨ xs ⟩ r|, with front digit |f|, rear digit |r|, and a middle |xs| of pairs.
-For a digit |f|, let |size f| be its number of elements: |1|, |2|, or |3|.
-To match positions counted from the rear, we write |opposite k| for position |N - 1 - k|, where |N| is the number of elements in the container.
-
-Lookup retains the form of the one-sided definition.
-Let |p = size f| and |q = size r|.
-The front clauses below match positions |0| through |p - 1|, and the rear clauses match positions |N - q| through |N - 1|:
+The deque in Section~\ref{sec:sym-binary}, induced by |SBinary|,
+is either empty (|nil|), a singleton (|[ x ]|), or |f ⟨ xs ⟩ r|, with front digit |f|, rear digit |r|, and a middle |xs| of pairs.
+Zero is the only position in |[ x ]|.
+From the left end of |f ⟨ xs ⟩ r|, we might be able to fetch the |0|th, |1|st, and |2|nd elements, depending on what digit |f| is:
 \begin{spec}
-  lookup [ x ] 0 = x
-  lookup (one x ⟨ xs ⟩ r) 0 = x
-  lookup (two x y ⟨ xs ⟩ r) 0 = x
-  lookup (two x y ⟨ xs ⟩ r) 1 = y
-  lookup (three x y z ⟨ xs ⟩ r) 0 = x
-  lookup (three x y z ⟨ xs ⟩ r) 1 = y
-  lookup (three x y z ⟨ xs ⟩ r) 2 = z
-  lookup (f ⟨ xs ⟩ one x) (opposite 0) = x
-  lookup (f ⟨ xs ⟩ two x y) (opposite 0) = y
-  lookup (f ⟨ xs ⟩ two x y) (opposite 1) = x
-  lookup (f ⟨ xs ⟩ three x y z) (opposite 0) = z
-  lookup (f ⟨ xs ⟩ three x y z) (opposite 1) = y
-  lookup (f ⟨ xs ⟩ three x y z) (opposite 2) = x
+lookup [ x ] 0 = x
+lookup (one x ⟨ xs ⟩ r) 0 = x
+lookup (two x y ⟨ xs ⟩ r) 0 = x
+lookup (two x y ⟨ xs ⟩ r) 1 = y
+lookup (three x y z ⟨ xs ⟩ r) 0 = x
+lookup (three x y z ⟨ xs ⟩ r) 1 = y
+lookup (three x y z ⟨ xs ⟩ r) 2 = z {-"~~."-}
+\end{spec}
+Meanwhile, the elements on the right end of |f ⟨ xs ⟩ r| are immediately available too.
+Let the size of the deque be |N|, and let |opposite k = N - 1 - k|, that is, the position of the rightmost element is |opposite 0|, and the position of the second to last element is |opposite 1|, etc.
+The following cases allows us to fetch elements with the largest positions:
+\begin{spec}
+lookup (f ⟨ xs ⟩ one x) (opposite 0) = x
+lookup (f ⟨ xs ⟩ two x y) (opposite 0) = y
+lookup (f ⟨ xs ⟩ two x y) (opposite 1) = x
+lookup (f ⟨ xs ⟩ three x y z) (opposite 0) = z
+lookup (f ⟨ xs ⟩ three x y z) (opposite 1) = y
+lookup (f ⟨ xs ⟩ three x y z) (opposite 2) = x {-"~~."-}
+\end{spec}
+
+The final clause of |lookup| applies to positions in the middle, that is, positions |i| such that |p ≤ i < N - q|:
+\begin{spec}
   lookup (f ⟨ xs ⟩ r) i
-    | even (i - p) = proj₁ (lookup xs ((i - p) div 2))
-    | odd  (i - p) = proj₂ (lookup xs ((i - p) div 2))
+    | even  (i - p) = proj₁ (lookup xs ((i - p) div 2))
+    | odd   (i - p) = proj₂ (lookup xs ((i - p) div 2))
     where p = size f {-"~~."-}
 \end{spec}
-The final clause applies only when |p ≤ i < N - q|, that is, when |i| falls in the middle, which holds |(N - p - q) div 2| pairs.
-As before, we subtract the front digit's size to obtain |j = i - p|, look up pair |j div 2|, and select an element by the parity of |j|.
+Here |size f| denotes, for a digit |f|, the number of elements it contains ---
+for this data structure it is either |1|, |2|, or |3|.
+As before, to perform |lookup| in the middle, we subtract the front digit's size to obtain |j = i - p|, look up pair |j div 2|, and select an element by the parity of |j|.
+
+% SCM: shall we mention that the middle contains |(N - p - q) div 2| pairs?
 
 For example, |one a ⟨ [ (b , c) ] ⟩ two d e| has |p = 1|, |q = 2|, and |N = 5|.
 Position |0| selects |a| from the front digit.
 Position |1| is the first middle position: subtracting |p| leaves |0|, so the recursive lookup returns the pair |(b , c)| and |proj₁| selects |b|; position |2| similarly selects |c|.
 Position |3 = opposite 1| returns |d| from the rear digit, and position |4 = opposite 0| returns |e|.
 
-Selection in either outer digit takes constant time, and each recursive call visits a middle with at most half as many positions.
+% Selection in either outer digit takes constant time, and each recursive call visits a middle with at most half as many positions.
 As in the one-sided case, lookup takes $O(\log N)$ time in the worst case.
 
 \subsection{Lookup in finger trees}
