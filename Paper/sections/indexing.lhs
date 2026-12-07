@@ -15,10 +15,11 @@ The actual definitions can be found in the supplementary code.
 \subsection{Lookup in one-sided binary lists}
 \label{sec:binary-index}
 
-In a zeroless binary list |one x ∷ xs|, |x| is the element at position |0|.
-The list |xs| contains pairs, and if a pair |(y{-"\!"-}, z)| is located in position |j| in |xs|, |y| and |z| are respectively considered in positions |1 + 2 * j| and |2 + 2 * j| of |one x ∷ xs|.
-Therefore, to fetch the element at position |i| where |i /= 0|, we first fetch the pair at position |(i - 1) div 2| and then use parity of |i| to select its first or second element.
-The situation with |two x y ∷ xs| is similar, with the offset being |i - 2|:
+In a zeroless binary list |one x ∷ xs|, the element at position |0| is |x|.
+The tail |xs| contains pairs, and if a pair |(y{-"\!"-}, z)| is located in position |j| in |xs|, |y| and |z| are respectively said to be elements in positions |1 + 2 * j| and |2 + 2 * j| of |one x ∷ xs|.
+Therefore, to fetch the element at position |i| where |i /= 0|, we fetch the pair at position |(i - 1) div 2| and use parity of |i| to select its first or second element.
+The situation with |two x y ∷ xs| is similar:
+positions |0| and |1| are immediately available, and to look-up into the tail the offset is |2| (that is, the |i|th element is in the pair in position |(i - 2) div 2| of the tail):
 \begin{spec}
   lookup (one x ∷ xs) 0 = x
   lookup (one _ ∷ xs) i
@@ -49,7 +50,7 @@ The situation with |two x y ∷ xs| is similar, with the offset being |i - 2|:
 % \subsection{Lookup in redundant binary lists}
 % \label{sec:redundant-index}
 
-To adapt to the redundant list of Section~\ref{sec:redundant-binary}, we only need to add the clauses for |three|, which contains the elements at positions |0|, |1|, and |2|, and thus the positions in the tail have offset |i - 3|:
+To adapt to the redundant list of Section~\ref{sec:redundant-binary}, we only need to add the clauses for |three|, which contains the elements at positions |0|, |1|, and |2|, and thus the positions in the tail have offset |3|:
 \begin{spec}
   lookup (three x y z ∷ xs) 0 = x
   lookup (three x y z ∷ xs) 1 = y
@@ -59,7 +60,7 @@ To adapt to the redundant list of Section~\ref{sec:redundant-binary}, we only ne
     | odd   (i - 3) = proj₂ (lookup xs ((i - 3) div 2)) {-"~~."-}
 \end{spec}
 
-In both cases, selecting a local element or projecting a pair takes constant time, and each recursive call visits a tail with at most half as many positions.
+In both cases, selecting a local element or projecting a pair takes constant time, and each recursive call reduces the position by half.
 Thus lookup in a list of size |N| takes $O(\log N)$ time in the worst case.
 
 %The same bound calculation applies with |d = 3|, and the worst-case cost remains $O(\log N)$.
@@ -68,10 +69,16 @@ Thus lookup in a list of size |N| takes $O(\log N)$ time in the worst case.
 \subsection{Lookup in double-ended queues}
 \label{sec:symmetric-index}
 
-The deque in Section~\ref{sec:sym-binary}, induced by |SBinary|,
-is either empty (|nil|), a singleton (|[ x ]|), or |f ⟨ xs ⟩ r|, with front digit |f|, rear digit |r|, and a middle |xs| of pairs.
-Zero is the only position in |[ x ]|.
-From the left end of |f ⟨ xs ⟩ r|, we might be able to fetch the |0|th, |1|st, and |2|nd elements, depending on what digit |f| is:
+Extending our discussion to the deque in Section~\ref{sec:sym-binary},
+consider |two x y ⟨ xs ⟩ two w z|.
+We have immediate access to elements at positions |0| and |1|, namely |x| and |y|, and more --- we also have immediate access to |w| and |z|.
+Letting the size of the deque be |N|, |w| and |z| are respectively elements at positions |N - 2| and |N - 1|.
+Define |opposite k = N - 1 - k|.
+The positions of |w| and |z| are respectively |opposite 1| and |opposite 0|.
+
+Let us define |lookup| for deques.
+The only position in |[ x ]| is |0|.
+Given a deque |f ⟨ xs ⟩ r|, we may immediately fetch elements from the left end:
 \begin{spec}
 lookup [ x ] 0 = x
 lookup (one x ⟨ xs ⟩ r) 0 = x
@@ -79,11 +86,9 @@ lookup (two x y ⟨ xs ⟩ r) 0 = x
 lookup (two x y ⟨ xs ⟩ r) 1 = y
 lookup (three x y z ⟨ xs ⟩ r) 0 = x
 lookup (three x y z ⟨ xs ⟩ r) 1 = y
-lookup (three x y z ⟨ xs ⟩ r) 2 = z {-"~~."-}
+lookup (three x y z ⟨ xs ⟩ r) 2 = z {-"~~,"-}
 \end{spec}
-Meanwhile, the elements on the right end of |f ⟨ xs ⟩ r| are immediately available too.
-Let the size of the deque be |N|, and let |opposite k = N - 1 - k|, that is, the position of the rightmost element is |opposite 0|, and the position of the second to last element is |opposite 1|, etc.
-The following cases allows us to fetch elements with the largest positions:
+as well as the right end:
 \begin{spec}
 lookup (f ⟨ xs ⟩ one x) (opposite 0) = x
 lookup (f ⟨ xs ⟩ two x y) (opposite 0) = y
@@ -92,36 +97,39 @@ lookup (f ⟨ xs ⟩ three x y z) (opposite 0) = z
 lookup (f ⟨ xs ⟩ three x y z) (opposite 1) = y
 lookup (f ⟨ xs ⟩ three x y z) (opposite 2) = x {-"~~."-}
 \end{spec}
+\todo{mention how this pattern matching actually works in Agda.}
 
-The final clause of |lookup| applies to positions in the middle, that is, positions |i| such that |p ≤ i < N - q|:
+We recurse in the final clause, where we have to perform looking up in the middle.
+Let |size f| denotes, for a digit |f|, the number of elements it contains ---
+for our |Digit| type it is either |1|, |2|, or |3|.
+The final clause of |lookup|, given input |f ⟨ xs ⟩ r| applies to positions in |xs|, that is, positions |i| such that |size f ≤ i < N - size r|:
 \begin{spec}
-  lookup (f ⟨ xs ⟩ r) i
-    | even  (i - p) = proj₁ (lookup xs ((i - p) div 2))
-    | odd   (i - p) = proj₂ (lookup xs ((i - p) div 2))
+  lookup (f ⟨ xs ⟩ r) i  | even  (i - p) = proj₁ (lookup xs ((i - p) div 2))
+                         | odd   (i - p) = proj₂ (lookup xs ((i - p) div 2))
     where p = size f {-"~~."-}
 \end{spec}
-Here |size f| denotes, for a digit |f|, the number of elements it contains ---
-for this data structure it is either |1|, |2|, or |3|.
-As before, to perform |lookup| in the middle, we subtract the front digit's size to obtain |j = i - p|, look up pair |j div 2|, and select an element by the parity of |j|.
+As in the one-sided case, lookup takes $O(\log N)$ time in the worst case.
 
 % SCM: shall we mention that the middle contains |(N - p - q) div 2| pairs?
 
-For example, |one a ⟨ [ (b , c) ] ⟩ two d e| has |p = 1|, |q = 2|, and |N = 5|.
-Position |0| selects |a| from the front digit.
-Position |1| is the first middle position: subtracting |p| leaves |0|, so the recursive lookup returns the pair |(b , c)| and |proj₁| selects |b|; position |2| similarly selects |c|.
-Position |3 = opposite 1| returns |d| from the rear digit, and position |4 = opposite 0| returns |e|.
+% For example, |one a ⟨ [ (b , c) ] ⟩ two d e| has |p = 1|, |q = 2|, and |N = 5|.
+% Position |0| selects |a| from the front digit.
+% Position |1| is the first middle position: subtracting |p| leaves |0|, so the recursive lookup returns the pair |(b , c)| and |proj₁| selects |b|; position |2| similarly selects |c|.
+% Position |3 = opposite 1| returns |d| from the rear digit, and position |4 = opposite 0| returns |e|.
 
 % Selection in either outer digit takes constant time, and each recursive call visits a middle with at most half as many positions.
-As in the one-sided case, lookup takes $O(\log N)$ time in the worst case.
+
 
 \subsection{Lookup in finger trees}
 \label{sec:finger-index}
 
-In the containers above, the tail or middle stores pairs, so lookup locates a pair by halving the offset and selects within it by parity.
-In a finger tree, the components have varying sizes: a |Tree A n f| holds |sizeS f| elements, as determined by its fraction |f|.
-Halving and parity are therefore replaced by comparisons against these sizes.
-We extend |size| to trees, digits, and finger trees, counting elements of type |A|; thus |size t = sizeS f| for |t : Tree A n f|.
-Within a tree, lookup descends into the child whose range contains the position:
+The tail or middle part of all the datatypes in the previous two sections contains pairs of elements.
+When |lookup| recurse into the tail or the middle, it divides the position by |2|.
+The main feature of the finger tree, however, is that the middle part need not store a even number of elements --- there could be pairs and triples.
+To locate an element in the middle, we will need more careful calculation on the sizes.
+
+In the discussion below we overload the function |size| to trees, digits, and finger tree. In all cases it counts the number of elements in the structure. For example, |size t = sizeS f| for |t : Tree A n f|.
+Within a tree, |lookup| descends into the child whose range contains the position:
 \begin{spec}
   lookupT : ∀ {A n f} → Tree A n f → Fin (sizeS f) → A
   lookupT (leaf x) 0 = x
