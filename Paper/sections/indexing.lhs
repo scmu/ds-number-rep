@@ -8,7 +8,7 @@ Our |lookup| function has the following interface:
   lookup : ∀ {A b} → BList A b → Fin (toN b) → A {-"~~,"-}
 \end{spec}
 where |b| is a numeral indicating the size of the given structure, and the position to be looked up has type |Fin (toN b)|, the type of finite set |{0 ... toN b - 1}|.
-In practice, the type for positions is often implemented by some built-in type that supports constant-time arithmetic operations that include at least addition and subtraction of small numbers, integer division, and parity check, thus we also assume so.
+In practice, the type for positions is often implemented by some built-in type that supports constant-time arithmetic operations that include at least addition and subtraction, integer division, parity check, and comparison, thus we also assume so when we discuss time complexity.
 For clarity, we omit a number of details in the code presented, such as proofs that positions stay within bounds.
 The actual definitions can be found in the supplementary code.
 
@@ -99,7 +99,8 @@ lookup (f ⟨ xs ⟩ three x y z) (opposite 0) = z
 lookup (f ⟨ xs ⟩ three x y z) (opposite 1) = y
 lookup (f ⟨ xs ⟩ three x y z) (opposite 2) = x {-"~~."-}
 \end{spec}
-\todo{mention how this pattern matching actually works in Agda.}
+In the actual code we cannot use |opposite _| as patterns.
+Instead we employed a view-pattern to convert the position to another data structure to be matched.
 
 We recurse in the final clause, where we have to look up into the middle, |xs|.
 Let |size f| denotes, for a digit |f|, the number of elements it contains ---
