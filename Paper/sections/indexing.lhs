@@ -15,11 +15,11 @@ The actual definitions can be found in the supplementary code.
 \subsection{Lookup in one-sided binary lists}
 \label{sec:binary-index}
 
-In a zeroless binary list |one x ∷ xs|, the element at position |0| is |x|.
+In a zeroless binary list |one x ∷ xs|, the element |x| is at position |0|.
 The tail |xs| contains pairs, and if a pair |(y{-"\!"-}, z)| is located in position |j| in |xs|, |y| and |z| are respectively said to be elements in positions |1 + 2 * j| and |2 + 2 * j| of |one x ∷ xs|.
 Therefore, to fetch the element at position |i| where |i /= 0|, we fetch the pair at position |(i - 1) div 2| and use parity of |i| to select its first or second element.
 The situation with |two x y ∷ xs| is similar:
-positions |0| and |1| are immediately available, and to look-up into the tail the offset is |2| (that is, the |i|th element is in the pair in position |(i - 2) div 2| of the tail):
+positions |0| and |1| are immediately available, and to look up into the tail the offset is |2| (that is, the |i|th element is in the pair at position |(i - 2) div 2| of the tail):
 \begin{spec}
   lookup (one x ∷ xs) 0 = x
   lookup (one _ ∷ xs) i
@@ -62,6 +62,9 @@ To adapt to the redundant list of Section~\ref{sec:redundant-binary}, we only ne
 
 In both cases, selecting a local element or projecting a pair takes constant time, and each recursive call reduces the position by half.
 Thus lookup in a list of size |N| takes $O(\log N)$ time in the worst case.
+Another way to understand the speed up is seeing that the pairs in the tail of the list get successively larger, thus each time we descend into the tail, we can skip elements twice as fast.
+
+
 
 %The same bound calculation applies with |d = 3|, and the worst-case cost remains $O(\log N)$.
 % Redundancy allows the same sequence to be grouped in different ways; lookup simply follows the grouping of the given list.
@@ -70,9 +73,8 @@ Thus lookup in a list of size |N| takes $O(\log N)$ time in the worst case.
 \label{sec:symmetric-index}
 
 Extending our discussion to the deque in Section~\ref{sec:sym-binary},
-consider |two x y ⟨ xs ⟩ two w z|.
-We have immediate access to elements at positions |0| and |1|, namely |x| and |y|, and more --- we also have immediate access to |w| and |z|.
-Letting the size of the deque be |N|, |w| and |z| are respectively elements at positions |N - 2| and |N - 1|.
+consider, for example, |two x y ⟨ xs ⟩ two w z|, and assume that its size is |N|.
+We have immediate access to elements at positions |0| and |1|, namely |x| and |y|, as well as |w| and |z|, elements at  positions |N - 2| and |N - 1|.
 Define |opposite k = N - 1 - k|.
 The positions of |w| and |z| are respectively |opposite 1| and |opposite 0|.
 
@@ -99,10 +101,10 @@ lookup (f ⟨ xs ⟩ three x y z) (opposite 2) = x {-"~~."-}
 \end{spec}
 \todo{mention how this pattern matching actually works in Agda.}
 
-We recurse in the final clause, where we have to perform looking up in the middle.
+We recurse in the final clause, where we have to look up into the middle, |xs|.
 Let |size f| denotes, for a digit |f|, the number of elements it contains ---
 for our |Digit| type it is either |1|, |2|, or |3|.
-The final clause of |lookup|, given input |f ⟨ xs ⟩ r| applies to positions in |xs|, that is, positions |i| such that |size f ≤ i < N - size r|:
+The final clause of |lookup| is given by:
 \begin{spec}
   lookup (f ⟨ xs ⟩ r) i  | even  (i - p) = proj₁ (lookup xs ((i - p) div 2))
                          | odd   (i - p) = proj₂ (lookup xs ((i - p) div 2))
@@ -110,7 +112,8 @@ The final clause of |lookup|, given input |f ⟨ xs ⟩ r| applies to positions 
 \end{spec}
 As in the one-sided case, lookup takes $O(\log N)$ time in the worst case.
 
-% SCM: shall we mention that the middle contains |(N - p - q) div 2| pairs?
+
+% SCM: shall we mention that the middle contains |(N - p - q) div 2| pairs? Shall we mention that the last case applies to |i| such that |size f ≤ i < N - size r|?
 
 % For example, |one a ⟨ [ (b , c) ] ⟩ two d e| has |p = 1|, |q = 2|, and |N = 5|.
 % Position |0| selects |a| from the front digit.
@@ -123,13 +126,15 @@ As in the one-sided case, lookup takes $O(\log N)$ time in the worst case.
 \subsection{Lookup in finger trees}
 \label{sec:finger-index}
 
-The tail or middle part of all the datatypes in the previous two sections contains pairs of elements.
-When |lookup| recurse into the tail or the middle, it divides the position by |2|.
+The inner parts of all the data structures in this section so far contains successively larger pairs, thus each time we descend, we may skip elements twice as fast.
+That is why in the definitions of |lookup|, the position passed to the recursive calls are divided by |2| after subtracting an offset.
 The main feature of the finger tree, however, is that the middle part need not store a even number of elements --- there could be pairs and triples.
-To locate an element in the middle, we will need more careful calculation on the sizes.
+To locate an element, we need more complex calculation on the sizes to determine how many elements we have skipped.
 
-In the discussion below we overload the function |size| to trees, digits, and finger tree. In all cases it counts the number of elements in the structure. For example, |size t = sizeS f| for |t : Tree A n f|.
-Within a tree, |lookup| descends into the child whose range contains the position:
+In the discussion below, |size| is an overloaded function |size| that applies to |Tree|, |Digit|, and |FingerTree|, which counts the number of elements in the structure.
+For example, |size t = sizeS f| for |t : Tree A n f|.
+The function |lookupT| locates the element in a given position in a |Tree|.
+On non-leaf nodes, it determines which subtree to descend into by comparing the position |i| against the sizes of subtrees:
 \begin{spec}
   lookupT : ∀ {A n f} → Tree A n f → Fin (sizeS f) → A
   lookupT (leaf x) 0 = x
@@ -141,8 +146,8 @@ Within a tree, |lookup| descends into the child whose range contains the positio
     | i < size t + size u  = lookupT u (i - size t)
     | otherwise            = lookupT v (i - size t - size u) {-"~~."-}
 \end{spec}
-A function |lookupS : ∀ {A n d} → Some A n d → Fin (sizeD d) → A| selects a tree within a digit in the same way and continues with |lookupT|.
-Along the spine, the position is compared against the sizes of the front digit and the middle:
+The function |lookupS : ∀ {A n d} → Some A n d → Fin (sizeD d) → A| selects a tree within a |Some|-structure in the same waym before calling |lookupT|.
+Finally, |lookup| on |FingerTree| is defined by:
 \begin{spec}
   lookup : ∀ {A n b} → FingerTree A n b → Fin (sizeB b) → A
   lookup [ t ] i = lookupT t i
@@ -151,9 +156,7 @@ Along the spine, the position is compared against the sizes of the front digit a
     | i < size xf + size xs  = lookup xs (i - size xf)
     | otherwise              = lookupS xr (i - size xf - size xs) {-"~~."-}
 \end{spec}
-Unlike the earlier definitions, the offset into the middle is not halved: the middle holds deeper trees, and its positions still count elements of type |A|.
 
-Computing a size such as |sizeS f| by traversing the fraction |f| takes time linear in the number of elements.
-We therefore assume that sizes are available in constant time, for instance by caching the size in every tree node and at every level of the spine, as in the random-access sequences of \citet{HinzePaterson:06:Finger}.
-Each step along the spine or down a tree then takes constant time.
-A tree at depth |n| holds at least $2^n$ elements, so both the spine and the selected tree have depth $O(\log N)$, and lookup takes $O(\log N)$ time in the worst case.
+To efficiently perform the size comparisons, we need to assume that the sizes are cached in every tree node and every level of the spine of |FingerTree|, as in the random-access sequences of \citet{HinzePaterson:06:Finger}.
+Each step of |lookup| and |lookupT| thus takes constant time.
+A tree at depth |n| holds at least $2^n$ elements, so both the spine and the selected tree have depth $O(\log N)$, and |lookup| takes $O(\log N)$ time in the worst case.
