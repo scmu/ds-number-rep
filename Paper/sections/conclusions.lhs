@@ -1,19 +1,27 @@
 \section{Conclusions}
 
 By allowing mixed fractions in a binary number, we have assimilated the finger tree into the family of container data structures that correspond to number representations.
-The zerolessness and redundancy in number representation allow amortised constant-time complexity of |cons|, |head|, and |tail|.
-Using a symmetric representation generalised the data structure to a deque.
-Mixed-factional digits allow an digit-by-digit, logarithm-time implementation of addition, as well as |append|.
+Zerolessness and redundancy in number representation allow amortised constant-time complexity of |cons|, |head|, and |tail|, while using a symmetric representation enables these operations to efficiently operate on both sides.
+Mixed-factional digits allow digit-by-digit, logarithm-time implementations of addition and |append|.
 
-This pearl was inspired by that of \citet{HinzeSwierstra:22:Calculating}, where
-they discussed algebraic rules that, from a number representation, give rise to a data type representing indices (positions) --- that is, calculating a type for |Fin n| from the representation of |n|.
-Once we have the type for positions, by \emph{trieifying} the |lookup| function, we get a container data structure.
-With varying number representations and decisions on creating the position type, they covered data types including one-two trees, Braun trees, and a type for random-access array.
-Near the end of the paper they hinted at the possibility of extending the discussion to finger trees.
-For this pearl, we find it easier to explain |lookup| in terms of arithmetic operations on the positions, and thus omitted discussions on the type for |Fin n|.
-\citet{Claessen:20:Finger} gave a comprehensive explanation of finger trees without references to number representations.
-They found that, by employing, in the definition of |tail|, an operation |chop| that moves elements around, they do not need the digit |D4| to gain amortised constant-time complexity.
-In constrast, with numbers be the main focus, we find the explanation easier with the presence of digit |D4|.
+This pearl was inspired very much by the work of \citet{HinzeSwierstra:22:Calculating}.
+The routes we took turn out to be slightly different, however.
+\citet{HinzeSwierstra:22:Calculating} presented algebraic rules that generate, from a representation of numbers, a data type representing indices (positions) --- in other words, calculating a type for |Fin n| from a representation of |n|.
+A sequence having size |n| with element type |A| is isomorphic to functions of type |Fin n -> A|.
+By \emph{trieifying} this function, one construct the container data type and its |lookup| function together.
+Operations such as |cons|, |head|, etc., are discussed afterwards.
+By varying number representations (all of them one-sided), they calculated data types including one-two trees, Braun trees, and a type for random-access array.
+Near the end of the paper they briefly hinted that finger trees can be derived by starting from a symmetric representation of its size, and trieifying a ``suitable index type''.
+
+We were curious to find out whether that works, and it turns out that, in addition to symmetricity, we need fractional digits to explain the structure of finger trees in terms of numbers.
+While it is possible to calculate a type of positions that corresponds to such numbers, the resulting type is rather complex and not easily comprehensible as numerical indices.
+Instead, we find it easier to skip the position type and explain |lookup| in by comparison of sizes.
+The development of finger tree is driven by wanting to efficiently implement its operations, and discussion of |lookup| comes later.
+
+In this aspect our work follows a style similar to that of \citet{Claessen:20:Finger}, who gave a comprehensive explanation of finger trees. Starting from regular lists, alterations are successively applied, usually motivated by trying to improve the efficiency of certain operations, until we end up with finger trees.
+The development of \citet{Claessen:20:Finger} proceeded without references to number representations.
+They found that, by employing an operation |chop| that moves elements around, they do not need the digit |D4| to gain amortised constant-time complexity for mixed |cons| and |tail|.
+In contrast, with numbers be the main focus of this pearl, we find the explanation easier with the presence of digit |D4|.
 \todo{explain this better, or cut it.}
 
 \todo{temporary}
