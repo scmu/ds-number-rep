@@ -1,30 +1,33 @@
 \section{Conclusions}
 
-By allowing mixed fractions in a binary number, we have assimilated the finger tree into the family of container data structures that correspond to number representations.
-Zerolessness and redundancy in number representation allow amortised constant-time complexity of |cons|, |head|, and |tail|, while using a symmetric representation enables these operations to efficiently operate on both sides.
+By allowing mixed fractions in a binary number, we have assimilated finger trees into the family of container data structures that correspond to number representations.
+Zerolessness and redundancy in number representation allow amortised constant-time complexity of |cons|, |head|, and |tail|, while using a symmetric representation enables efficient operations on both sides of the sequence.
 Mixed-factional digits allow digit-by-digit, logarithm-time implementations of addition and |append|.
 
 This pearl was inspired very much by the work of \citet{HinzeSwierstra:22:Calculating}.
-The routes we took turn out to be slightly different, however.
-\citet{HinzeSwierstra:22:Calculating} presented algebraic rules that generate, from a representation of numbers, a data type representing indices (positions) --- in other words, calculating a type for |Fin n| from a representation of |n|.
+The route we took turns out to be slightly different, however.
+Hinze and Swierstra presented algebraic rules (referred to as \emph{index transformations}) that generate, from a representation of cardinal numbers (the size of the sequence), a data type representing ordinal indices (positions) --- in other words, calculating a type for |Fin n| from a representation of |n|.
 A sequence having size |n| with element type |A| is isomorphic to functions of type |Fin n -> A|.
-By \emph{trieifying} this function, one construct the container data type and its |lookup| function together.
-Operations such as |cons|, |head|, etc., are discussed afterwards.
-By varying number representations (all of them one-sided), they calculated data types including one-two trees, Braun trees, and a type for random-access array.
+By \emph{trieifying} this function, one constructs the sequence type and its |lookup| function together.
+Operations such as |cons|, |head|, etc., arise afterwards.
+By varying number representations, they calculated data types including one-two trees, Braun trees, and a type for random-access arrays.
 Near the end of the paper they briefly hinted that finger trees can be derived by starting from a symmetric representation of its size, and trieifying a ``suitable index type''.
 
-We were curious to find out whether that works, and it turns out that, in addition to symmetricity, we need fractional digits to explain the structure of finger trees in terms of numbers.
-While it is possible to calculate a type of positions that corresponds to such numbers, the resulting type is rather complex and not easily comprehensible as numerical indices.
+We were curious to figure out the details. It turns out that, in addition to symmetricity, we need fractional digits to explain the structure of finger trees in terms of cardinal numbers.
+While it is possible to calculate, using index transformations, a type of positions, it turns out to be quite awkward to interpret the resulting, rather complex type as ordinal numbers.
 Instead, we find it easier to skip the position type and explain |lookup| in by comparison of sizes.
 The development of finger tree is driven by wanting to efficiently implement its operations, and discussion of |lookup| comes later.
 
-In this aspect our work follows a style similar to that of \citet{Claessen:20:Finger}, who gave a comprehensive explanation of finger trees. Starting from regular lists, alterations are successively applied, usually motivated by trying to improve the efficiency of certain operations, until we end up with finger trees.
-The development of \citet{Claessen:20:Finger} proceeded without references to number representations.
-They found that, by employing an operation |chop| that moves elements around, they do not need the digit |D4| to gain amortised constant-time complexity for mixed |cons| and |tail|.
-In contrast, with numbers be the main focus of this pearl, we find the explanation easier with the presence of digit |D4|.
-\todo{explain this better, or cut it.}
+In this aspect, the style our work is similar to that of \citet{Claessen:20:Finger}, who gave a comprehensive explanation of finger trees. Starting from regular lists, alterations to the data structure were successively applied, usually motivated by trying to improve the efficiency of certain operations, until finger trees emerge.
+\citet{Claessen:20:Finger} employed a symmetric representation much earlier.
+He used constructor names like |One|, |Two|, and |Three|, but did not attempt to view the structure as a number representation.
+The introduction of |Two|, for example, was motivated by needing a cache to keep enough elements to |cons| into a sublist, which stores pairs.
+Claessen discoverd that, by employing an operation |chop|, one does not need a |Four| to gain amortised constant-time complexity for mixed |cons| and |tail|.
+On our view, the function |chop| helps to break a $1\frac{1}{2}$ into the first $\frac{1}{2}$ and a reminding $1$.
+However, we find our explanations easier with the presence of |D4|, and thus decided to keep it.
 
-\todo{temporary}
-\citet{KaplanTarjan:99:Purely} presented a deque that supports |push| and |pop| on both ends, as well as concatenation, all in $O(1)$ time (albeit having a rather large constant factor), but without |lookup|.
-The development of the deque was inspired by a redundant binary representation of numbers, before evolving into a construction so complex that the world has to wait for 25 years to see the first actual implementation and proof by \citet{Viennot:26:Verified}.
-Having worked hard to decypher the data structure, they commented that ``in the end, the connection between the numeral system and the data structure appears somewhat loose. In particular, a data structure that represents a sequence of $n$ elements does not have the same shape as a representation of the number $n$.''
+More examples of data structures that correspond to number representations can be seen in the works of \citet{Okasaki:99:Purely} and Hinze (\citeyear{Hinze:99:Explaining, Hinze:01:Manufacturing}).
+\citet{KaplanTarjan:99:Purely} presented a deque that supports |push| and |pop| on both ends, as well as concatenation, all in $O(1)$ time (albeit having a rather large constant factor).
+The development of the deque was inspired by a redundant binary representation of numbers, before evolving into rather complex constructions.
+The first actual implementation and proof was published around 25 years later by \citet{Viennot:26:Verified},
+who commented that ``in the end, the connection between the numeral system and the data structure appears somewhat loose. In particular, a data structure that represents a sequence of $n$ elements does not have the same shape as a representation of the number $n$.''
