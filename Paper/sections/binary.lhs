@@ -35,7 +35,7 @@ For example, while |D1 ∷ D1 ∷ B0| denotes $3$, so does |D1 ∷ D1 ∷ D0 ∷
 There are several approaches we can take to avoid the trailing zeros, but we will keep it simple for now, before moving on to another representation.
 
 The definitions above induce two datatypes, respectively indexed by |Digit| and |Binary|:%
-\footnote{We use roman font ($1$) for abstract notion of numbers, boldface font (|D1|) for representation of numbers, and blackboard bold (|one|) for induced container datatypes.}
+\footnote{We use roman font ($1$) for abstract notion of numbers, boldface font (|D1|) for representations of numbers, and blackboard bold (|one|) for induced container data types.}
 \begin{code}
   data Some (A : Set) : Digit → Set where
     zero  :          Some A D0
@@ -135,10 +135,12 @@ This is in contrast to |add|, which processes its input \emph{one-by-one} --- th
 This definition of |add| cannot take advantage of the binary representation.
 
 In fact, in repeated applications of |inc|, each call has amortised time complexity $O(1)$.
-\todo{explain in one sentence}
-The same reasoning applies to |dec|.
+To see that, let the potential of a |Binary| be the number of |D2|s.
+Assume that |inc| call itself multiple times and flipped $k$ leading |D2|s to |D1|, before stopping at one of the two base cases. That takes $k + 1$ steps, but also reduces the potential by $k - 1$, thus subsequent calls to |inc| cannot recurse that many times.
+The amortised cost is $k + 1 - (k - 1) = 2$, which is $O(1)$.
+Similar reasoning applies to |dec|.
 Meanwhile, the complexity of |add m n| is still $O(m)$ at best.
-One of the objectives of the rest of this article is to come up with a number representation that allows an |add| having logarithmic time complexity.
+One of the objectives of the rest of this article is to come up with a number representation that enables us to implement an |add| that has logarithmic time complexity.
 
 If we mix |inc| and |dec|, however, we lose the amortised $O(1)$ behaviour.
 To see that, recall that |inc| is the most costly when the input is a long sequence of |D2|'s, for which |inc| has to traverse to the end.
@@ -180,7 +182,7 @@ In |dec|, we borrow a one from the tail in the case for |D1 ∷ n|:
 It is important that |inc| and |dec| recurse on different cases.
 If the last case of |inc (D3 ∷ n)| is invoked, which triggers a carry, turning a |D3| to |D2| and recursing on the tail, a subsequent |dec| merely decreases |D2| to |D1| without triggering a borrow.
 Symmetrically, after |dec (D1 ∷ n)|, which borrows from the tail and returns |D2 ∷ dec n|, a subsequent |inc| increases |D2| to |D3| without carrying.
-The extra room in the digit range $\{1, 2, 3\}$ thus acts as a buffer that prevents carries and borrows from cascading in alternation, ensuring that the amortised cost per operation remains $O(1)$ even when |inc| and |dec| are interleaved arbitrarily.
+The extra room in the digit range |{D1{-"\!"-}, D2{-"\!"-}, D3}| thus acts as a buffer that prevents carries and borrows from cascading in alternation, ensuring that the amortised cost per operation remains $O(1)$ even when |inc| and |dec| are interleaved arbitrarily.
 %\todo{do we need a serious analysis?}
 % scm: perhaps not, considering the space and style.
 
@@ -203,7 +205,7 @@ When the least-significant digit is |D3|, two of the three stored elements are p
   cons x nil                  = one x        ∷ nil
   cons x (one y        ∷ xs)  = two x y      ∷ xs
   cons x (two y z      ∷ xs)  = three x y z  ∷ xs
-  cons x (three y z w  ∷ xs)  = two x y      ∷ cons (z , w) xs {-"~~."-}
+  cons x (three y z w  ∷ xs)  = two x y      ∷ cons (z{-"\!"-}, w) xs {-"~~."-}
 \end{code}
 
 \paragraph{Implementing |tail| and |head|}
@@ -221,7 +223,7 @@ The second type results in a definition that is a direct translation of |dec|:
 tail : ∀ {A n} → BList A n → BList A (dec n)
 tail nil                   = nil
 tail (one x        ∷ nil)  = nil
-tail (one x        ∷ xs )  =   let  (y , z) = head xs (∷-nonzero xs)
+tail (one x        ∷ xs )  =   let  (y{-"\!"-}, z) = head xs (∷-nonzero xs)
                                in   two y z ∷ tail xs
 tail (two x y      ∷ xs)   = one y ∷ xs
 tail (three x y z  ∷ xs)   = two y z ∷ xs {-"~~."-}
@@ -242,5 +244,5 @@ head (three x y z  ∷ xs)  nz = x {-"~~."-}
 We now have a list-like data structure that supports $O(1)$ |head| and amortised $O(1)$ |cons| and |tail|.
 With this data structure it is not surprising that indexing can be performed in $O(\log n)$ time.
 Addition, which may give us |append|, is still problematic: the ``one-by-one'' approach gives us linear-time addition/concatenation at best.
-It turns out that there are plenty of details regarding indexing to be concerned with, so we postpone discussions about it to Section~\ref{sec:indexing}.
-For now, we will turn our attention to another goal: allowing addition to and deletion from the other end of the list, hoping that will eventually lead to a faster implementation of |append|.
+It turns out that, regarding indexing, there are plenty of details that can be distracting, so we postpone discussions about it to Section~\ref{sec:indexing}.
+For now, we will turn our attention to another goal: allowing addition to and deletion from the right end of the list, hoping that it will eventually lead to a faster implementation of |append|.
