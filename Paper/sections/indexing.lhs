@@ -105,6 +105,8 @@ Instead we employed a view-pattern to convert the position to another data struc
 We recurse in the final clause, where we have to look up into the middle, |xs|.
 Let |size f| denotes, for a digit |f|, the number of elements it contains ---
 for our |Digit| type it is either |1|, |2|, or |3|.
+With |p = size f| and |q = size r|, |xs| contains |(N - p - q) div 2| pairs,
+and we are left with those positions |i| such that |p ≤ i < N - q|.
 The final clause of |lookup| is given by:
 \begin{spec}
   lookup (f ⟨ xs ⟩ r) i  | even  (i - p) = proj₁ (lookup xs ((i - p) div 2))
@@ -115,6 +117,7 @@ As in the one-sided case, lookup takes $O(\log N)$ time in the worst case.
 
 
 % SCM: shall we mention that the middle contains |(N - p - q) div 2| pairs? Shall we mention that the last case applies to |i| such that |size f ≤ i < N - size r|?
+% WYC: I think we shall, updated above.
 
 % For example, |one a ⟨ [ (b , c) ] ⟩ two d e| has |p = 1|, |q = 2|, and |N = 5|.
 % Position |0| selects |a| from the front digit.
