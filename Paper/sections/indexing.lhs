@@ -17,7 +17,7 @@ The actual definitions can be found in the supplementary code.
 
 In a zeroless binary list |one x ∷ xs|, the element |x| is at position |0|.
 The tail |xs| contains pairs, and if a pair |(y{-"\!"-}, z)| is located in position |j| in |xs|, |y| and |z| are respectively said to be elements in positions |1 + 2 * j| and |2 + 2 * j| of |one x ∷ xs|.
-Therefore, to fetch the element at position |i| where |i /= 0|, we fetch the pair at position |(i - 1) div 2| and use parity of |i| to select its first or second element.
+Therefore, to fetch the element at position |i| where |i /= 0|, we fetch the pair at position |(i - 1) div 2| and use the parity of |i - 1| to select its first or second element.
 The situation with |two x y ∷ xs| is similar:
 positions |0| and |1| are immediately available, and to look up into the tail the offset is |2| (that is, the |i|th element is in the pair at position |(i - 2) div 2| of the tail):
 \begin{spec}
@@ -131,11 +131,11 @@ As in the one-sided case, lookup takes $O(\log N)$ time in the worst case.
 \label{sec:finger-index}
 
 The inner parts of all the data structures in this section so far contains successively larger pairs, thus each time we descend, we may skip elements twice as fast.
-That is why in the definitions of |lookup|, the position passed to the recursive calls are divided by |2| after subtracting an offset.
-The main feature of the finger tree, however, is that the middle part need not store a even number of elements --- there could be pairs and triples.
+That is why in the definitions of |lookup|, the position passed to the recursive calls is divided by |2| after subtracting an offset.
+The main feature of the finger tree, however, is that the middle part need not store an even number of elements --- there could be pairs and triples.
 To locate an element, we need more complex calculation on the sizes to determine how many elements we have skipped.
 
-In the discussion below, |size| is an overloaded function |size| that applies to |Tree|, |Digit|, and |FingerTree|, which counts the number of elements in the structure.
+In the discussion below, |size| is an overloaded function |size| that applies to |Tree|, |Some|, and |FingerTree|, which counts the number of elements in the structure.
 For example, |size t = sizeS f| for |t : Tree A n f|.
 The function |lookupT| locates the element in a given position in a |Tree|.
 On non-leaf nodes, it determines which subtree to descend into by comparing the position |i| against the sizes of subtrees:
@@ -150,7 +150,7 @@ On non-leaf nodes, it determines which subtree to descend into by comparing the 
     | i < size t + size u  = lookupT u (i - size t)
     | otherwise            = lookupT v (i - size t - size u) {-"~~."-}
 \end{spec}
-The function |lookupS : ∀ {A n d} → Some A n d → Fin (sizeD d) → A| selects a tree within a |Some|-structure in the same waym before calling |lookupT|.
+The function |lookupS : ∀ {A n d} → Some A n d → Fin (sizeD d) → A| selects a tree within a |Some|-structure in the same way before calling |lookupT|.
 Finally, |lookup| on |FingerTree| is defined by:
 \begin{spec}
   lookup : ∀ {A n b} → FingerTree A n b → Fin (sizeB b) → A
@@ -160,7 +160,9 @@ Finally, |lookup| on |FingerTree| is defined by:
     | i < size xf + size xs  = lookup xs (i - size xf)
     | otherwise              = lookupS xr (i - size xf - size xs) {-"~~."-}
 \end{spec}
+The offset |i - size xf| is no longer divided by |2|, since positions in the middle still count elements of type |A|.
 
 To efficiently perform the size comparisons, we need to assume that the sizes are cached in every tree node and every level of the spine of |FingerTree|, as in the random-access sequences of \citet{HinzePaterson:06:Finger}.
+The size of a newly constructed node or digit can be computed in constant time from the sizes of its components, maintaining these cached sizes does not affect the asymptotic time complexities of the operations discussed earlier.
 Each step of |lookup| and |lookupT| thus takes constant time.
 A tree at depth |n| holds at least $2^n$ elements, so both the spine and the selected tree have depth $O(\log N)$, and |lookup| takes $O(\log N)$ time in the worst case.
