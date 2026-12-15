@@ -4,12 +4,12 @@
 What if we allow mixed fractions in digits?
 
 In decimal representation, the digits are integers in $\{0..9\}$, and $987$, for example, denotes $9 \times 10^2 + 8 \times 10 + 7$.
-In a decimal number $d_2 d_1 d_0$, the value contained in the $d_2 d_1$ part is always a multiple of $10$,
+In a decimal number $d_2 d_1 d_0$, the contribution of the two most significant digits is always a multiple of $10$,
 just like in |d ⟨ b ⟩ c| in Section~\ref{sec:sym-binary} where the value contained in |b| is always a multiple of $2$.
 But if we allow a mixed fraction, say $8\frac{3}{10}$, to be a digit, the same number $987$ could be written $9\,8\frac{3}{10}\,4$, denoting $9 \times 10^2 + 8\frac{3}{10} \times 10 + 4$ --- the two most significant digits now represent $983$!
 Pushing it a bit further, $9\frac{21}{100}\, 6\frac{3}{10}\,3$ is yet another representation of $987$.
 %
-Note that we still want every prefix of a number to represent a whole number.
+Note that we still want every prefix, with its digits weighted as before, to represent a whole number.
 Therefore, the most significant digit in $9\frac{21}{100}\, 6\frac{3}{10}\,3$ may have $100$ as its denominator, while the second digit may only use $10$, not $100$.
 
 Our view is that \emph{Finger Trees arise
@@ -23,20 +23,19 @@ The result of |add m k| can be:
 which represents $20$.
 The leftmost |D2| and the rightmost |D1| are respectively inherited from |m| and |k|,
 while |D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D2{-"\!\frac{1}{2}"-}| in the middle represents $17$.
-Let |n = | $7 =$ |D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1|. The result of |add m n| can be:
+Let |n = D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1| (decimal $7$), the result of |add m n| can be:
 \begin{spec}
  D2 ⟨ D2 ⟨ D1 ⟨ B0 ⟩ D2{-"\!\frac{3}{4}"-} ⟩ D1 ⟩ D1 {-"~~,"-}
 \end{spec}
 which represents $24$.
-The two |D2|'s on the lefthand side are taken from |m|, while the two |D1|'s from the righthand side are from |n|.
-One can imagine the possibility of a digit-by-digit implementation of |add| that traverses through the structures of |m| and |n| while constructing the result.
-The |D1 ⟨ B0 ⟩ D2{-"\!\frac{3}{4}"-}| in the middle represents $(1 + 2\frac{3}{4})\times 2^2 = 15$.
+The two |D2|'s on the left are taken from |m| and the two |D1|'s on the right from |n|.
+Where is the $15+6$ that we wanted to put in the middle now?
+The innermost |D1 ⟨ B0 ⟩ D2{-"\!\frac{3}{4}"-}| contributes $(1+2\frac{3}{4})\times 2^2 = 15$.
+Counting also the two digits at depth $1$, we have $15+(2+1)\times 2=21$, as desired.
+One can imagine the possibility of a digit-by-digit implementation of |add| that traverses the structures of |m| and |n| while constructing the result.
 
-Likewise, in this representation we still want the partially constructed numbers in every depth to represent a whole number.
-In |D2 ⟨ D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D2{-"\!\frac{1}{2}"-} ⟩ D1|,
-the digit |D2{-"\!\frac{1}{2}"-}| has depth $1$ and is therefore allowed to have $2^1$ in the denominator;
-in |D2 ⟨ D2 ⟨ D1 ⟨ B0 ⟩ D2{-"\!\frac{3}{4}"-} ⟩ D1 ⟩ D1|
-the digit |D2{-"\!\frac{3}{4}"-}| has depth $2$, and is allowed to have $2^2 = 4$ in the denominator.
+As in the decimal example, we want the part of the number remaining at each depth to contribute a whole number.
+We may thus have halves at depth $1$, quarters at depth $2$, and, in general, multiples of $1/2^n$ at depth $n$.
 
 These ideas will be made precise in the next few sections.
 
@@ -55,7 +54,7 @@ The type |Sesq n| is a non-empty tree whose internal nodes may have two or three
 The intention is that |Sesq n| is a mixed fraction that may appear at depth |n| in a symmetric binary number.
 The leaf |sone| is the only ``one'' that may appear at depth $0$ --- no fractions allowed.
 At depth |1|, we may have |[ sone + sone ]/2 : Sesq 1|, which corresponds to a digit $1$ in binary representation.
-It accommodates two |sone|'s, since each time we descend a level in binary representation, the value contained is doubled.
+It accommodates two |sone|'s, since the weight of a digit doubles each time we descend a level.
 It is the third constructor that is new:
 we may also have |[ sone + sone + sone ]/2 : Sesq 1| at depth $1$, which represents $\frac{3}{2} = 1\frac{1}{2}$.
 
@@ -134,9 +133,10 @@ While |incL' f| adds a |Sesq| to a number, |decL| removes the leftmost |Sesq| fr
 The cases for |B0|, |B1|, |D2|, |D3|, and |D4| are relatively trivial.
 The more interesting cases are those where the leftmost digit is |D1|, where we have to borrow: from the opposite digit if the middle is |B0|, and otherwise by splitting the leftmost |Sesq| of the middle.
 This is where |D4| is needed.
-If the borrowed |Sesq| is built with |[ _ + _ + _ ]/2|, borrowing leaves a |D3| behind, which, with digits only up to |D3|, is the digit on which |incL'| carries.
-With |D4| available, a carry leaves a |D3| behind and a borrow leaves a |D2| or a |D3|, from which neither |incL'| nor |decL| propagates,
-and the reasoning of Section~\ref{sec:redundant-binary} for mixing increments and decrements still applies.
+Suppose that, instead of |[ g + h ]/2|, we borrowed |[ g + h + i ]/2|.
+Splitting it leaves us with |D3 g h i|. Had we stopped at |D3|, the very next increment at the left would cause a carry!
+With |D4| available, a carry leaves a |D3| behind, while a borrow from the middle leaves a |D2| or a |D3|.
+Neither a carry nor a borrow propagates from either of these digits, and the reasoning of Section~\ref{sec:redundant-binary} still applies.
 
 It can be proved that |incL' f b| does increase the value of |b| by |sizeS f|,
 and |decL b| decreases |b| by |leadSize b|, size of the leftmost |Sesq| of |b|:
@@ -146,7 +146,7 @@ incL'-correct : ∀ {n} (f : Sesq n) (b : Binary n)
 decL-general : ∀ {n} (b : Binary n)
       → sizeB (decL b) ≡ sizeB b ∸ leadSize b {-"~~,"-}
 \end{code}
-therefore, |incL| does perform increment, while |decL| decrements a number when it is a |Binary 0|, whose leftmost |Sesq| must be a |sone|:
+therefore, since the leftmost |Sesq| of a non-empty |Binary 0| must be a |sone|, we have:
 \begin{code}
 incL-correct  : ∀ (b : Binary 0) → toN (incL b)  ≡ suc (toN b) {-"~~,"-}
 decL-correct  : ∀ (b : Binary 0) → toN (decL b)  ≡ pred (toN b) {-"~~."-}
@@ -156,13 +156,13 @@ decL-correct  : ∀ (b : Binary 0) → toN (decL b)  ≡ pred (toN b) {-"~~."-}
 
 We are now ready to present a digit-by-digit implementation of addition.
 The main idea is that, to add |x| and |y|, we keep the leftmost digit of |x| and the rightmost digit of |y|, while recursively processing the middle.
-To maintain the middle part, we generalise addition to a function |add3| that takes three arguments:
+To maintain the middle part, we generalise addition to a function |add3| that takes three arguments with an extra digit |d| in between:
 \begin{code}
 add : Binary 0 → Binary 0 → Binary 0
 add x y = add3 x D0 y {-"~~."-}
 \end{code}
-It turns out that the middle part need only be a digit!
-For the initial value, we extend |Digit| to allow an additional constructor that represents $0$:
+It turns out that one extra digit suffices throughout the recursion!
+To start with, however, we have nothing to put between |x| and |y|. We therefore extend |Digit| with a constructor representing $0$:
 \begin{code}
   data Digit' : ℕ → Set where
     D0 : ∀ {n} → Digit' n
@@ -202,12 +202,13 @@ combine : ∀ {n} → Digit n → Digit' n → Digit n → Digit' (suc n)
 \end{code}
 It is easier to count |Sesq|s than values here: once digits may be fractional, the value of a digit no longer tells us how many |Sesq|s it holds.
 In |combine a d b|, each of |a| and |b| holds one to four |Sesq|s of depth |n|, and |d| holds zero to four, so there are between $2$ and $12$ of them in total.
-Any such number of |Sesq|s can be split, from left to right, into one to four groups of two or three
-($2 = 2$, $3 = 3$, $4 = 2+2$, $5 = 3+2$, $6 = 3+3$, $7 = 3+2+2$, $8 = 3+3+2$, $9 = 3+3+3$, $10 = 3+3+2+2$, $11 = 3+3+3+2$, and $12 = 3+3+3+3$).
-Each group becomes a single |Sesq| of depth |suc n|, built with |[ _ + _ ]/2| or |[ _ + _ + _ ]/2|,
-and the groups together form a digit from |D1| to |D4| one level deeper --- which certainly fits into a |Digit'|!
+Any such number of |Sesq|s can be split, from left to right, three at a time, until at most four groups of two or three remain.
+For example, $10 = 3+3+2+2$.
+Thus we have at most four groups, each containing two or three |Sesq|s.
+The groups together form a digit from |D1| to |D4| one level deeper --- which certainly fits into a |Digit'|!
 The result is never |D0|; we nevertheless give |combine| the result type |Digit'| so that it can be passed directly as the middle argument of |add3|.
-We keep the |Sesq|s in their original order, which will matter once they hold elements.
+By allowing fractions, we may now group three as easily as two.
+We have also keep the |Sesq|s in their original order, which will matter once they hold elements.
 There is more than one way to do the grouping; the one above uses groups of three wherever it can.
 The following are some example cases:
 \begin{spec}
@@ -216,14 +217,11 @@ The following are some example cases:
   combine (D3 f g h)  (D3 i j k)   (D3 l m p)    = D3 [ f + g + h ]/2 [ i + j + k ]/2 [ l + m + p ]/2
   {-"\mbox{(... other cases omitted.)}"-}
 \end{spec}
-While there are more clever ways to implement |combine|,
-it can essentially be defined non-recursively by exhaustively matching all the cases.
-How |combine| actually builds the digit does not matter to the asymptotic complexity of |add|.
-What matters is that |combine| is a constant-time operation.
-
-The function |add3| is defined inductively on the structure of the given numbers and calls |combine|, a constant-time operation, before each recursion.
-It calls |incL'| and |incR'|, etc., only at the base cases.
-Therefore |add| has a logarithmic worst-case time-complexity.
+While there are more clever ways to implement |combine|, one may simply enumerate all the cases.
+What matters is that |combine| takes constant time.
+Each recursive call of |add3| takes us one level deeper into both numbers.
+At a base case we have at most five applications of |incL'| or |incR'|, each of which may traverse the remaining digits of the other number.
+Since the weight doubles at each level, |add| takes $O(\log N)$ time in the worst case, where $N$ is the sum of the two numbers.
 By a lengthy but routine proof one may show that |add| is correct:
 \begin{code}
   add-correct : ∀ (x y : Binary 0) → toN (add x y) ≡ toN x + toN y {-"~~."-}
@@ -241,7 +239,7 @@ A fraction |f : Sesq n| induces a tree holding |sizeS f| elements:
     node3  : ∀ {n f g h}  → Tree A n f → Tree A n g → Tree A n h
            → Tree A (suc n) [ f + g + h ]/2 {-"~~."-}
 \end{code}
-These are precisely the internal $2$-$3$ nodes of a Finger Tree.
+The two ways of forming a fraction give us precisely the two kinds of internal node of a Finger Tree.
 The types |Some| and |FingerTree| are respectively induced by |Digit| and |Binary|:
 \begin{code}
   data Some (A : Set) (n : ℕ) : Digit n → Set where
@@ -300,7 +298,7 @@ The latter function now joins two |FingerTree|s, with a |Some'| in the middle th
                          → FingerTree A 0 (add b₁ b₂)
   append xs ys = glue xs zero ys {-"~~."-}
 \end{code}
-Utilised by |glue| is a function |combineSome|, corresponding to |combine|, having type:
+In the last clause of |glue| we use the counterpart of |combine|:
 \begin{code}
 combineSome  : ∀ {A n d₁ d₂ d₃} → Some A n d₁ → Some' A n d₂
              → Some A n d₃ → Some' A (suc n) (combine d₁ d₂ d₃) {-"~~,"-}
