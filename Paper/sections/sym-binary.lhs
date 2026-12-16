@@ -11,8 +11,8 @@ To have immediate access to both ends of the data structure, we conceive a numbe
 data Digit    = D1 | D2 | D3 {-"~~,"-}
 data SBinary  = B0 | B1 | Digit ⟨ SBinary ⟩ Digit {-"~~."-}
 \end{spec}
-Having learned the lesson in Section~\ref{sec:redundant-binary}, we use |{ D1{-"\!"-} .. {-"\!"-}D3 }| as digits --- it is therefore a zeroless, redundant representation.
-In the middle of an |SBinary| is either |B0| or |B1|, respectively representing |0| and |1|. They are always surrounded by the same number of digits on both sides.
+We retain the zeroless, redundant digits of Section~\ref{sec:redundant-binary}.
+Each step towards the middle takes us past one digit on either side, until we reach |B0| or |B1|, representing $0$ and $1$ respectively.
 The semantics of |SBinary| is given by:
 \begin{spec}
 toN : SBinary → ℕ
@@ -22,13 +22,12 @@ toN (df ⟨ n ⟩ dr)  = ⟦ df ⟧ + 2 * toN n + ⟦ dr ⟧ {-"~~,"-}
 \end{spec}
 where, as before, |⟦_⟧| converts a |Digit| to a |ℕ|, e.g. |⟦ D2 ⟧ = 2|.
 We will refer to positions of digits in an |SBinary| as their \emph{depths}, starting from $0$.
-In |D3 ⟨ D2 ⟨ B1 ⟩ D2 ⟩ D1|, for example, the outer |D3| and |D1| have depth $0$,
-while the inner |D2|'s have depth $1$. Digits at depth |i| have weight $2^i$,
-therefore |D3 ⟨ D2 ⟨ B1 ⟩ D2 ⟩ D1| denotes
+In |D3 ⟨ D2 ⟨ B1 ⟩ D2 ⟩ D1|, for example, the outer |D3| and |D1| have depth $0$, the two |D2|'s have depth $1$, and |B1| has depth $2$.
+Since the weight at depth $i$ is $2^i$, the number denotes
 $3 + 2\times2^1 + 1\times2^2 + 2\times2^1 + 1 = 16$.
-The type |SBinary| is a redundant representation: |D3 ⟨ D3 ⟨ B0 ⟩ D2 ⟩ D3| also represents |16|.
+By redundancy, |D3 ⟨ D3 ⟨ B1 ⟩ D1 ⟩ D1| also denotes $16$.
 
-Increment can be performed to the left or the right of an |SBinary|, defined symmetrically:\\
+We may now increment an |SBinary| at either end.\\
 \begin{minipage}[t]{0.45\textwidth}
 \begin{spec}
 incL : SBinary → SBinary
@@ -53,7 +52,7 @@ Carrying is invoked when the digit at the end is |D3|.
 Applying |incL| to |D3 ⟨ D3 ⟨ B1 ⟩ D1 ⟩ D1|, a ``left-saturated'' representation of $16$, for example,
 results in |D2 ⟨ D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1 ⟩ D1|.
 Observe that when |incL| propagates the carry rightwards, the existing digits in the right half of the number stay untouched.
-Instead, when |incL| reaches the middle and encounters a |B1|, it ``deepens'' the number by turning it into a |D1 ⟨ B0 ⟩ D1|.
+Instead, on reaching |B1| we deepen the number by replacing |B1| with |D1 ⟨ B0 ⟩ D1|.
 Meanwhile, decrement is defined as below (we show the righthand side variant):
 \begin{spec}
 decR : SBinary → SBinary
