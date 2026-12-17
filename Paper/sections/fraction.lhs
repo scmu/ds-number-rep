@@ -12,7 +12,7 @@ Pushing it a bit further, $9\frac{21}{100}\, 6\frac{3}{10}\,3$ is yet another re
 Note that we still want every prefix, with its digits weighted as before, to represent a whole number.
 Therefore, the most significant digit in $9\frac{21}{100}\, 6\frac{3}{10}\,3$ may have $100$ as its denominator, while the second digit may only use $10$, not $100$.
 
-Our view is that \emph{Finger Trees arise
+Our view is that \emph{Finger trees arise
 from symmetrical, redundant, zeroless binary numbers with mixed fractional digits}.
 Consider again |m = | |D2 ⟨ D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1 ⟩ D1| (decimal $17$).
 Let |k = D2 ⟨ B0 ⟩ D1| (decimal $3$).
@@ -227,9 +227,9 @@ By a lengthy but routine proof one may show that |add| is correct:
   add-correct : ∀ (x y : Binary 0) → toN (add x y) ≡ toN x + toN y {-"~~."-}
 \end{code}
 
-\subsection{Finger Trees}
+\subsection{Finger trees}
 
-The Finger Tree is obtained by ornamenting the symmetrical, redundant binary numbers with mixed fractional digits with data.
+Finger trees are obtained by ornamenting the symmetrical, redundant binary numbers with mixed fractional digits with data.
 A fraction |f : Sesq n| induces a tree holding |sizeS f| elements:
 \begin{code}
   data Tree (A : Set) : (n : ℕ) → Sesq n → Set where
@@ -239,7 +239,7 @@ A fraction |f : Sesq n| induces a tree holding |sizeS f| elements:
     node3  : ∀ {n f g h}  → Tree A n f → Tree A n g → Tree A n h
            → Tree A (suc n) [ f + g + h ]/2 {-"~~."-}
 \end{code}
-The two ways of forming a fraction give us precisely the two kinds of internal node of a Finger Tree.
+The two ways of forming a fraction give us precisely the two kinds of internal node of a finger tree.
 The types |Some| and |FingerTree| are respectively induced by |Digit| and |Binary|:
 \begin{code}
   data Some (A : Set) (n : ℕ) : Digit n → Set where
