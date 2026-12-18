@@ -30,7 +30,7 @@ Okasaki devoted an entire chapter to such data structures and presented several 
 % The initial development of the deque was inspired by a redundant binary representation of numbers, before evolving into a much more complex construction.
 Knowing that a container data structure corresponds to a number representation allows us to understand the former at a more abstract level.
 Implementations of its operations often follow the patterns of corresponding operations on numbers, and inherit their time complexities.
-Therefore, complex operations can be understood in terms of their numerical counter parts, and the question of how to efficiently implement, for example, |append|, might be answered by thinking about how to design a representation that allows efficient addition of two numbers.
+Therefore, complex operations can be understood in terms of their numerical counterparts, and the question of how to efficiently implement, for example, |append|, might be answered by thinking about how to design a representation that allows efficient addition of two numbers.
 
 Finger tree \cite{HinzePaterson:06:Finger} is a very versatile data structure for sequences, supporting amortised $O(1)$ access to both ends, $O(\log n)$ |lookup|, and $O(\log n)$ concatenation and splitting --- most of the operations one needs to manipulate a sequence, with a reasonable constant time factor.
 It is used in the implementation of {\tt Data.Sequence} in the {\tt containers} library of Haskell.

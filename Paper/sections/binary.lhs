@@ -109,7 +109,7 @@ Consider how increment and decrement are defined:
   dec (D2 ∷ n)   = D1 ∷ n {-"~~."-}
 \end{code}
 \end{minipage}\\
-Carrying in |inc| happens when we encounter a leading |D2|, in that case we increment the tail, \emph{whose weights are doubled}, and leave a |D1| behind.
+Carrying in |inc| happens when we encounter a leading |D2|. In that case we increment the tail, \emph{whose weights are doubled}, and leave a |D1| behind.
 The corresponding case in |cons| makes the passing of values more explicit:
 \begin{spec}
 cons x (two y z ∷ xs) = one x ∷ cons (y{-"\!"-}, z) xs {-"~~,"-}
@@ -136,9 +136,9 @@ This definition of |add| cannot take advantage of the binary representation.
 
 In fact, in repeated applications of |inc|, each call has amortised time complexity $O(1)$.
 To see that, let the potential of a |Binary| be the number of |D2|s.
-Assume that a call to |inc| recurses multiple times and flips $k$ leading |D2|s to |D1|, before stopping at one of the two base cases. That takes $k + 1$ steps, but also reduces the potential by $k - 1$, thus subsequent calls to |inc| cannot recurse that many times.
-The amortised cost is $k + 1 - (k - 1) = 2$, which is $O(1)$.
-Similar reasoning applies to |dec|.
+Assume that a call to |inc| recurses multiple times and flips $k$ leading |D2|s to |D1|, before stopping at one of the two base cases. That takes $k + 1$ steps, but also reduces the potential by at least $k - 1$, thus subsequent calls to |inc| cannot recurse that many times.
+The amortised cost is at most $k + 1 - (k - 1) = 2$, which is $O(1)$.
+Similar reasoning applies to |dec| if we count |D1|s instead..
 Meanwhile, the complexity of |add m n| is still $O(m)$ at best.
 One of the objectives of this article is to come up with a number representation that enables an implementation of |add| that has logarithmic time complexity.
 
