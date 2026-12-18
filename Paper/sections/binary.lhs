@@ -136,11 +136,11 @@ This definition of |add| cannot take advantage of the binary representation.
 
 In fact, in repeated applications of |inc|, each call has amortised time complexity $O(1)$.
 To see that, let the potential of a |Binary| be the number of |D2|s.
-Assume that |inc| call itself multiple times and flipped $k$ leading |D2|s to |D1|, before stopping at one of the two base cases. That takes $k + 1$ steps, but also reduces the potential by $k - 1$, thus subsequent calls to |inc| cannot recurse that many times.
+Assume that a call to |inc| recurses multiple times and flips $k$ leading |D2|s to |D1|, before stopping at one of the two base cases. That takes $k + 1$ steps, but also reduces the potential by $k - 1$, thus subsequent calls to |inc| cannot recurse that many times.
 The amortised cost is $k + 1 - (k - 1) = 2$, which is $O(1)$.
 Similar reasoning applies to |dec|.
 Meanwhile, the complexity of |add m n| is still $O(m)$ at best.
-One of the objectives of the rest of this article is to come up with a number representation that enables us to implement an |add| that has logarithmic time complexity.
+One of the objectives of this article is to come up with a number representation that enables an implementation of |add| that has logarithmic time complexity.
 
 If we mix |inc| and |dec|, however, we lose the amortised $O(1)$ behaviour.
 To see that, recall that |inc| is the most costly when the input is a long sequence of |D2|'s, for which |inc| has to traverse to the end.
