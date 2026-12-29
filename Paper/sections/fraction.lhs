@@ -55,7 +55,8 @@ The intention is that |Sesq n| is a mixed fraction that may appear at depth |n| 
 The leaf |sone| is the only ``one'' that may appear at depth $0$ --- no fractions allowed.
 At depth |1|, we may have |[ sone + sone ]/2 : Sesq 1|, which corresponds to a digit $1$ in binary representation.
 It accommodates two |sone|'s, since the weight of a digit doubles each time we descend a level.
-It is the third constructor that is new:
+But how shall we accommodate an odd number of |sone|'s?
+It is the third constructor that comes into play:
 we may also have |[ sone + sone + sone ]/2 : Sesq 1| at depth $1$, which represents $\frac{3}{2} = 1\frac{1}{2}$.
 
 More generally, let the function |sizeS| count the number of |sone|'s in a tree:
@@ -217,6 +218,10 @@ The following are some example cases:
   combine (D3 f g h)  (D3 i j k)   (D3 l m p)    = D3 [ f + g + h ]/2 [ i + j + k ]/2 [ l + m + p ]/2
   {-"\mbox{(... other cases omitted.)}"-}
 \end{spec}
+Recall the example of |add m n| at the beginning of Section~\ref{sec:fractional}.
+The two successive calls to |combine| yield $(1+1+1)/2 = 1\frac{1}{2}$ and $(1+1\frac{1}{2}+1)/2 = 1\frac{3}{4}$ respectively.
+We then reach the base case of |add3|, where |addDR| adds the latter to the rightmost $1$ at depth $2$, giving $2\frac{3}{4}$.
+
 While there are more clever ways to implement |combine|, one may simply enumerate all the cases.
 What matters is that |combine| takes constant time.
 Each recursive call of |add3| takes us one level deeper into both numbers.

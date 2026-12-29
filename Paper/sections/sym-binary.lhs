@@ -80,7 +80,7 @@ decR (d ⟨ b ⟩ D2)            = d ⟨ b ⟩ D1
 decR (d ⟨ b ⟩ D3)            = d ⟨ b ⟩ D2 {-"~~."-}
 \end{spec}
 Borrowing happens when the rightmost digit is |D1|.
-Again, |decR| and |incR| recurse on different cases, thereby achieving amortised $O(1)$ complexity when they are mixed.
+Again, both |decR| and |incR| leave a |D2| behind when they recurse, thereby achieving amortised $O(1)$ complexity when they are mixed.
 For example, |decR (D2 ⟨ D2 ⟨ D1 ⟨ B0 ⟩ D1 ⟩ D1 ⟩ D1) =|
 |D2 ⟨ D2 ⟨ B1 ⟩ D2 ⟩ D2| --- we initiate borrowing from the right, and stop when |D1 ⟨ B0 ⟩ D1| in the middle reduces to |B1|.
 Applying |incR| to the result yields |D2 ⟨ D2 ⟨ B1 ⟩ D2 ⟩ D3|.
@@ -97,7 +97,7 @@ An ideal \emph{digit-by-digit} algorithm might extract the two outermost digits 
 \end{spec}
 where the leading |D2| in the result is the leftmost digit of $17$, the rear |D1| is the rightmost digit of $7$, and $15$ and $6$ are respectively $17$ and $7$ with their leftmost/rightmost digits removed.
 But $15 + 6$ is an odd number, and in our representation there is no way we can store an odd number in the middle part of an |SBinary|.
-One might try borrowing a |1| from |m| or |n|, which will result in mass re-structuring of the number and would not be efficient.
-And this problem cannot be solved by adding more digits --- whatever the digits are, the middle of an |SBinary|, which starts at depth $1$, always contributes an even number.
+One might try borrowing a 1 from either end, but can we leave the two outermost digits untouched?
+And this problem cannot be solved by adding more integer digits --- whatever the digits are, the middle of an |SBinary|, which starts at depth $1$, always contributes an even number.
 
 Which brings us to mixed-fractional digits.

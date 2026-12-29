@@ -179,7 +179,7 @@ In |dec|, we borrow a one from the tail in the case for |D1 ∷ n|:
   dec (D3 ∷ n)      = D2 ∷ n {-"~~."-}
 \end{code}
 \end{minipage}\\
-It is important that |inc| and |dec| recurse on different cases.
+It is important that both |inc| and |dec| leave a |D2| behind when they recurse.
 If the last case of |inc (D3 ∷ n)| is invoked, which triggers a carry, turning a |D3| to |D2| and recursing on the tail, a subsequent |dec| merely decreases |D2| to |D1| without triggering a borrow.
 Symmetrically, after |dec (D1 ∷ n)|, which borrows from the tail and returns |D2 ∷ dec n|, a subsequent |inc| increases |D2| to |D3| without carrying.
 The extra room in the digit range |{D1{-"\!"-}, D2{-"\!"-}, D3}| thus acts as a buffer that prevents carries and borrows from cascading in alternation, ensuring that the amortised cost per operation remains $O(1)$ even when |inc| and |dec| are interleaved arbitrarily.
